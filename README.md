@@ -61,4 +61,4 @@ The 3D models come from `tools/gen-models.mjs` (`node tools/gen-models.mjs .`). 
 
 ## License
 
-All Rights Reserved: the mod's own code and assets have no open-source license yet. `LICENSE.txt` is the Forge MDK license and covers the Forge files that came with the MDK.
+MIT, see [LICENSE](LICENSE).
