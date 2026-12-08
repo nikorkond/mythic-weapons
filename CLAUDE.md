@@ -82,9 +82,9 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
 
 - [x] Podgląd broni (strona), modele 3D + paleta, projekty Blockbench
 - [x] Projekt Forge z MDK, cały kod broni, Moc, zabójstwa, ulepszenie, teksty pl/en, przepisy
-- [ ] **Pierwsza kompilacja** — przerwana przez użytkownika w trakcie (`gradlew build`), kod NIE był jeszcze
-      kompilowany; spodziewać się drobnych błędów API 1.20.1 do poprawienia
-- [ ] `runClient` i test w grze: każda umiejętność, koszt Mocy, poziom II, opis przedmiotu, modele w ręce/GUI
+- [x] Pierwsza kompilacja (2026-12-08): `gradlew build` przechodzi bez zmian w kodzie (tylko uwaga o deprecated API),
+      `runClient` ładuje grę do menu bez błędów modeli/tekstur moda
+- [ ] Test w grze: każda umiejętność, koszt Mocy, poziom II, opis przedmiotu, modele w ręce/GUI
 - [ ] Poprawić pozycje w ręce (`display` w modelach) w Blockbench → zakładka Display
 - [ ] Ładniejsze tekstury (każda broń własna zamiast palety)
 
