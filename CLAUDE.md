@@ -57,6 +57,11 @@ Kształty broni to tablice prostopadłościanów w skrypcie (`W = {...}`), kolor
 edycji w Blockbench (`C:\Users\nikor\AppData\Local\Programs\Blockbench`) już go nie uruchamiać,
 tylko eksportować z Blockbench (File → Export → Java Block/Item) do `assets/.../models/item/`.
 
+## Repozytorium
+
+https://github.com/nikorkond/mythic-weapons (publiczne, gałąź `main`, `gh` zalogowany jako nikorkond).
+Poprzedni mod użytkownika: https://github.com/Serrakon/minecraft-mod (inne konto).
+
 ## Środowisko (Windows)
 
 Pełna lista wersji i narzędzi — [WYMAGANIA.md](WYMAGANIA.md).
@@ -90,4 +95,3 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
 - Rytuały zdobywania broni zamiast craftingu (ołtarz, składniki, efekt jak w filmie)
 - Moc zachowywana po śmierci (`PlayerEvent.Clone`) — teraz po śmierci wraca do 5
 - Więcej broni; config z liczbami (obrażenia, koszty, zasięgi)
-- Repozytorium git (folder jeszcze nie jest repozytorium)
