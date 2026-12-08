@@ -4,7 +4,7 @@ A Forge mod for Minecraft Java 1.20.1 that adds four mythic weapons. Each weapon
 
 ![The four weapons](preview/all.png)
 
-> Work in progress: the code has not been compiled or tested in game yet, so there is no release jar.
+> Work in progress: the mod builds and works in game, but there is no release jar yet. Build it yourself (see Development).
 
 | | Weapon | Right Click | Sneak + Right Click | Passive | Damage / speed (I → II) |
 |---|---|---|---|---|---|
