@@ -2,6 +2,8 @@
 
 A Forge mod for Minecraft Java 1.20.1 that adds four mythic weapons. Each weapon has abilities that cost **Power**. It counts **unique kills**, and after 10 of them you can upgrade it to **tier II** on an anvil.
 
+![The four weapons](preview/all.png)
+
 > Work in progress: the code has not been compiled or tested in game yet, so there is no release jar.
 
 | | Weapon | Right Click | Sneak + Right Click | Passive | Damage / speed (I → II) |
@@ -57,7 +59,7 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
 .\gradlew.bat runClient    # start the game with the mod
 ```
 
-The 3D models come from `tools/gen-models.mjs` (`node tools/gen-models.mjs .`). The script writes the item models, the shared texture palette, the Blockbench projects in `blockbench/` and the images in `preview/`. Running it again overwrites any changes made by hand in Blockbench. More details are in [CLAUDE.md](CLAUDE.md).
+The 3D models come from `tools/gen-models.mjs` (`node tools/gen-models.mjs .`). The script writes the item models, a pixel-art texture for each weapon, the Blockbench projects in `blockbench/` and the images in `preview/`. Running it again overwrites any changes made by hand in Blockbench. More details are in [CLAUDE.md](CLAUDE.md).
 
 ## License
 

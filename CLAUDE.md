@@ -42,17 +42,21 @@ src/main/java/com/mythicweapons/
   item/MythicWeaponItem.java — baza: poziomy, zabójstwa, tooltip, ulepszenie, raycast, cząsteczki
   item/MythicTier.java, RootspearItem, CrimsonCleaverItem, VoidEdgeItem, StormHammerItem
 src/main/resources/
-  assets/mythicweapons/models/item/*.json, textures/item/mythic_palette.png, lang/pl_pl.json, en_us.json
+  assets/mythicweapons/models/item/*.json, textures/item/<broń>.png, lang/pl_pl.json, en_us.json
   data/mythicweapons/recipes/*.json
 blockbench/*.bbmodel       — projekty modeli do edycji w Blockbench (tekstura wbudowana)
 preview/*.png              — podgląd modeli z generatora
-tools/gen-models.mjs       — generator modeli (prostopadłościany w kodzie → .bbmodel + .json + paleta + podgląd)
+tools/gen-models.mjs       — generator modeli (prostopadłościany w kodzie → .bbmodel + .json + tekstura + podgląd)
 ```
 
 ## Modele 3D
 
 Modele powstają ze skryptu `node tools/gen-models.mjs .` (z katalogu moda), nie są rysowane ręcznie.
-Kształty broni to tablice prostopadłościanów w skrypcie (`W = {...}`), kolory ze wspólnej palety 16 kolorów.
+Kształty broni to tablice prostopadłościanów w skrypcie (`W = {...}`), każda broń ma własną teksturę
+pixel-art (2 piksele na jednostkę modelu, każda ściana osobno w atlasie), malowaną funkcją `shade()`: rampy kolorów
+materiałów (`RAMP`), fazki na krawędziach ścian, lekki szum, wzory (słoje, nerw liścia, iskry, rysy). Podgląd: `preview/all.png`.
+Na podgląd bez ruszania projektu: `node tools/gen-models.mjs <katalog tymczasowy>`.
+Styl zaakceptowany przez użytkownika 2026-12-08 (wcześniej odrzucił płaskie sprite’y 2D — chce modele 3D).
 **Uwaga:** ponowne uruchomienie skryptu nadpisuje `blockbench/*.bbmodel` i modele w `assets` — po ręcznej
 edycji w Blockbench (`C:\Users\nikor\AppData\Local\Programs\Blockbench`) już go nie uruchamiać,
 tylko eksportować z Blockbench (File → Export → Java Block/Item) do `assets/.../models/item/`.
@@ -80,13 +84,13 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
 
 ## Stan
 
-- [x] Podgląd broni (strona), modele 3D + paleta, projekty Blockbench
+- [x] Podgląd broni (strona), modele 3D, projekty Blockbench
 - [x] Projekt Forge z MDK, cały kod broni, Moc, zabójstwa, ulepszenie, teksty pl/en, przepisy
 - [x] Pierwsza kompilacja (2026-12-08): `gradlew build` przechodzi bez zmian w kodzie (tylko uwaga o deprecated API),
       `runClient` ładuje grę do menu bez błędów modeli/tekstur moda
 - [ ] Test w grze: każda umiejętność, koszt Mocy, poziom II, opis przedmiotu, modele w ręce/GUI
 - [ ] Poprawić pozycje w ręce (`display` w modelach) w Blockbench → zakładka Display
-- [ ] Ładniejsze tekstury (każda broń własna zamiast palety)
+- [x] Pikselowe tekstury modeli 3D, każda broń własna (2026-12-08)
 
 ## Pomysły na później
 
