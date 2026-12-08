@@ -1,12 +1,14 @@
 package com.mythicweapons;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
+import com.mythicweapons.network.ModNetwork;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
-/** Power: 0..MAX points stored in the player's persistent data; abilities spend it. Server side only. */
+/**
+ * Power: 0..MAX points stored in the player's persistent data; abilities spend it. Kept on the server;
+ * every change is sent to the client (client.ClientPower) for the Power bar and the weapon screen.
+ */
 public final class Power {
     public static final int MAX = 5;
     /** Ticks per regenerated point (20 s). */
@@ -19,8 +21,22 @@ public final class Power {
     }
 
     public static void set(Player player, int value) {
-        player.getPersistentData().putInt(KEY, Mth.clamp(value, 0, MAX));
+        int clamped = Mth.clamp(value, 0, MAX);
+        boolean changed = get(player) != clamped;
+        player.getPersistentData().putInt(KEY, clamped);
+        if (changed && player instanceof ServerPlayer sp) ModNetwork.sendPower(sp, clamped, regenPhase(sp));
     }
+
+    /** Sends the current Power to the player's client (on login and respawn). */
+    public static void sync(ServerPlayer player) {
+        ModNetwork.sendPower(player, get(player), regenPhase(player));
+    }
+
+    /** Ticks into the current regeneration cycle; a point is regenerated when it wraps to 0 (see ModEvents). */
+    private static int regenPhase(ServerPlayer player) {
+        return player.tickCount % REGEN_TICKS;
+    }
+
 
     public static void add(Player player, int delta) {
         set(player, get(player) + delta);
@@ -33,15 +49,6 @@ public final class Power {
         return true;
     }
 
-    /** Shows the Power bar above the hotbar (action bar). */
-    public static void show(ServerPlayer player) {
-        int value = get(player);
-        StringBuilder bar = new StringBuilder();
-        for (int i = 0; i < MAX; i++) bar.append(i < value ? '◆' : '◇');
-        player.displayClientMessage(Component.translatable("hud.mythicweapons.power")
-                .append(" " + bar)
-                .withStyle(ChatFormatting.LIGHT_PURPLE), true);
-    }
 
     private Power() {}
 }

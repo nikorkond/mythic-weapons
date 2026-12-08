@@ -16,17 +16,17 @@ import net.minecraft.world.phys.Vec3;
 
 /** Void Edge: teleport behind the target in view; passive backstab bonus (see ModEvents). */
 public class VoidEdgeItem extends MythicWeaponItem {
-    private static final double STEP_RANGE = 12;
+    private static final double STEP_RANGE = 12, STEP_RANGE_T3 = 16;
 
     public VoidEdgeItem() {
-        super("void_edge", new float[] {7, 9}, new float[] {1.6f, 1.6f}, List.of(
+        super("void_edge", new float[] {7, 9, 11}, new float[] {1.6f, 1.6f, 1.7f}, List.of(
                 new Ability("void_step", "rmb", 1),
                 new Ability("backstab", "passive", 0)));
     }
 
     /** Damage multiplier for hits from behind. */
     public static float backstabMultiplier(int tier) {
-        return tier == 2 ? 1.75f : 1.5f;
+        return pick(tier, 1.5f, 1.75f, 2f);
     }
 
     /** True when the attacker stands behind the target (looking at its back). */
@@ -39,7 +39,7 @@ public class VoidEdgeItem extends MythicWeaponItem {
     @Override
     protected boolean activate(String key, ServerLevel level, ServerPlayer player, ItemStack stack, int tier) {
         if (!key.equals("void_step")) return false;
-        LivingEntity target = rayTarget(player, STEP_RANGE);
+        LivingEntity target = rayTarget(player, tier >= 3 ? STEP_RANGE_T3 : STEP_RANGE);
         if (target == null) {
             player.displayClientMessage(Component.translatable("message.mythicweapons.no_target")
                     .withStyle(ChatFormatting.GRAY), true);
@@ -53,7 +53,8 @@ public class VoidEdgeItem extends MythicWeaponItem {
         player.teleportTo(level, dest.x, target.getY(), dest.z, target.getYRot(), 0f);
         level.sendParticles(ParticleTypes.PORTAL, dest.x, target.getY() + 1, dest.z, 40, 0.3, 0.6, 0.3, 0.3);
         level.playSound(null, dest.x, target.getY(), dest.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 1.3f);
-        if (tier == 2) player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 40, 0, false, false));
+        if (tier >= 2) player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, tier >= 3 ? 60 : 40, 0, false, false));
+        if (tier >= 3) target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 1));
         return true;
     }
 }

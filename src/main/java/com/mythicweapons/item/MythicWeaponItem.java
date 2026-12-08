@@ -45,11 +45,14 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A mythic weapon: two tiers (stats and abilities change), unique-kill counter, upgrade on an anvil
- * (sneak + right click) after {@link #KILLS_TO_UPGRADE} unique kills. Abilities spend {@link Power}.
+ * A mythic weapon: three tiers (stats and abilities change), unique-kill counter, upgrade on an anvil
+ * (sneak + right click) once the next tier's unique kills are reached ({@link #killsForTier}).
+ * Abilities spend {@link Power}.
  */
 public abstract class MythicWeaponItem extends SwordItem {
-    public static final int KILLS_TO_UPGRADE = 10;
+    public static final int MAX_TIER = 3;
+    /** Unique kills needed to upgrade to tier 2 and tier 3. */
+    private static final int[] KILLS_FOR_TIER = {0, 0, 10, 25};
     private static final String TAG_TIER = "MythicTier";
     private static final String TAG_KILLS = "UniqueKills";
     private static final int ABILITY_COOLDOWN = 10;
@@ -71,16 +74,55 @@ public abstract class MythicWeaponItem extends SwordItem {
         this.abilities = abilities;
     }
 
+    // ---------- description (for the weapon screen) ----------
+
+    public String getWeaponId() {
+        return id;
+    }
+
+    /** Attack damage shown in game (incl. the player's base 1) at tier 1..3. */
+    public float getDamage(int tier) {
+        return damage[tier - 1];
+    }
+
+    public float getSpeed(int tier) {
+        return speed[tier - 1];
+    }
+
+    public List<Ability> getAbilities() {
+        return abilities;
+    }
+
     // ---------- tier and kills (stored in the stack's NBT) ----------
 
     public static int getTier(ItemStack stack) {
         CompoundTag tag = stack.getTag();
-        return tag != null && tag.getInt(TAG_TIER) >= 2 ? 2 : 1;
+        return tag == null ? 1 : Math.max(1, Math.min(MAX_TIER, tag.getInt(TAG_TIER)));
+    }
+
+    /** Unique kills needed to reach the given tier (2 or 3). */
+    public static int killsForTier(int tier) {
+        return KILLS_FOR_TIER[Math.max(1, Math.min(MAX_TIER, tier))];
+    }
+
+    /** Picks the value for the tier: a at I, b at II, c at III. */
+    protected static float pick(int tier, float a, float b, float c) {
+        return tier >= 3 ? c : tier == 2 ? b : a;
     }
 
     public static int getKills(ItemStack stack) {
         CompoundTag tag = stack.getTag();
         return tag == null ? 0 : tag.getList(TAG_KILLS, Tag.TAG_STRING).size();
+    }
+
+    /** Unique victims in the order they were first killed: entity type ids or "player:<uuid>". */
+    public static List<String> getVictims(ItemStack stack) {
+        CompoundTag tag = stack.getTag();
+        if (tag == null) return List.of();
+        ListTag list = tag.getList(TAG_KILLS, Tag.TAG_STRING);
+        List<String> out = new java.util.ArrayList<>(list.size());
+        for (int i = 0; i < list.size(); i++) out.add(list.getString(i));
+        return out;
     }
 
     /** Records a kill; returns true when this victim (entity type or player) is new for the weapon. */
@@ -111,7 +153,7 @@ public abstract class MythicWeaponItem extends SwordItem {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return getTier(stack) == 2 || super.isFoil(stack);
+        return getTier(stack) >= 2 || super.isFoil(stack);
     }
 
     // ---------- abilities ----------
@@ -145,11 +187,10 @@ public abstract class MythicWeaponItem extends SwordItem {
             return InteractionResultHolder.fail(stack);
         }
         sp.getCooldowns().addCooldown(this, ABILITY_COOLDOWN);
-        Power.show(sp);
         return InteractionResultHolder.success(stack);
     }
 
-    /** Sneak + right click on an anvil: upgrade to tier II once enough unique kills are collected. */
+    /** Sneak + right click on an anvil: upgrade to the next tier once enough unique kills are collected. */
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Player player = ctx.getPlayer();
@@ -160,19 +201,21 @@ public abstract class MythicWeaponItem extends SwordItem {
         }
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         ItemStack stack = ctx.getItemInHand();
-        if (getTier(stack) >= 2) {
+        int tier = getTier(stack);
+        if (tier >= MAX_TIER) {
             player.displayClientMessage(Component.translatable("message.mythicweapons.already_upgraded")
                     .withStyle(ChatFormatting.GRAY), true);
-        } else if (getKills(stack) < KILLS_TO_UPGRADE) {
+        } else if (getKills(stack) < killsForTier(tier + 1)) {
             player.displayClientMessage(Component.translatable("message.mythicweapons.need_kills",
-                    getKills(stack), KILLS_TO_UPGRADE).withStyle(ChatFormatting.RED), true);
+                    getKills(stack), killsForTier(tier + 1)).withStyle(ChatFormatting.RED), true);
         } else {
-            stack.getOrCreateTag().putInt(TAG_TIER, 2);
+            stack.getOrCreateTag().putInt(TAG_TIER, tier + 1);
             Vec3 p = ctx.getClickLocation();
             level.playSound(null, p.x, p.y, p.z, SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 1f, 0.8f);
             level.playSound(null, p.x, p.y, p.z, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 1f);
             ((ServerLevel) level).sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.x, p.y + 0.5, p.z, 40, 0.3, 0.5, 0.3, 0.3);
-            player.displayClientMessage(Component.translatable("message.mythicweapons.upgraded", stack.getHoverName())
+            player.displayClientMessage(Component.translatable("message.mythicweapons.upgraded", stack.getHoverName(),
+                            Component.translatable("tooltip.mythicweapons.tier" + (tier + 1)))
                     .withStyle(ChatFormatting.GOLD), false);
         }
         return InteractionResult.CONSUME;
@@ -180,38 +223,83 @@ public abstract class MythicWeaponItem extends SwordItem {
 
     // ---------- tooltip ----------
 
+    /** The name in the weapon's colour (instead of the rarity's purple). */
+    @Override
+    public Component getName(ItemStack stack) {
+        WeaponTheme t = WeaponTheme.of(id);
+        return Component.translatable(getDescriptionId(stack)).withStyle(s -> s.withColor(t.title()));
+    }
+
+    /** Hide the vanilla "When in Main Hand" lines: the tooltip shows damage and speed itself. */
+    @Override
+    public int getDefaultTooltipHideFlags(ItemStack stack) {
+        return ItemStack.TooltipPart.MODIFIERS.getMask();
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tip, TooltipFlag flag) {
         int tier = getTier(stack);
-        tip.add(Component.translatable("tooltip.mythicweapons.rarity",
-                Component.translatable("tooltip.mythicweapons.tier" + tier)).withStyle(ChatFormatting.GOLD));
+        WeaponTheme t = WeaponTheme.of(id);
+        int tierColor = t.tierColor(tier);
+
+        tip.add(Component.literal("✦".repeat(tier) + " ")
+                .append(Component.translatable("tooltip.mythicweapons.rarity",
+                        Component.translatable("tooltip.mythicweapons.tier" + tier)))
+                .withStyle(s -> s.withColor(tierColor)));
         tip.add(Component.translatable("item.mythicweapons." + id + ".lore")
-                .withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+                .withStyle(s -> s.withColor(t.lore()).withItalic(true)));
+        tip.add(Component.translatable("tooltip.mythicweapons.stats",
+                        value(formatStat(getDamage(tier))), value(formatStat(getSpeed(tier))))
+                .withStyle(s -> s.withColor(t.lore())));
+        tip.add(Component.empty());
+
         for (Ability a : abilities) {
             boolean passive = a.type().equals("passive");
             MutableComponent line = Component.translatable("tooltip.mythicweapons.key." + a.type())
-                    .withStyle(passive ? ChatFormatting.GRAY : ChatFormatting.AQUA)
+                    .withStyle(s -> s.withColor(passive ? t.lore() : t.accent()))
                     .append(Component.literal(" "))
                     .append(Component.translatable("ability.mythicweapons." + a.key()).withStyle(ChatFormatting.WHITE));
             if (a.cost() > 0) {
-                line.append(Component.literal(" "))
-                        .append(Component.translatable("tooltip.mythicweapons.cost", a.cost())
-                                .withStyle(ChatFormatting.LIGHT_PURPLE));
+                line.append(Component.literal(" " + "◆".repeat(a.cost())).withStyle(s -> s.withColor(t.title())));
             }
             tip.add(line);
             tip.add(Component.literal("  ")
                     .append(Component.translatable("ability.mythicweapons." + a.key() + ".t" + tier))
                     .withStyle(ChatFormatting.GRAY));
         }
+        tip.add(Component.empty());
+
         int kills = getKills(stack);
-        if (tier == 2) {
-            tip.add(Component.translatable("tooltip.mythicweapons.kills_done", kills).withStyle(ChatFormatting.YELLOW));
-        } else if (kills >= KILLS_TO_UPGRADE) {
-            tip.add(Component.translatable("tooltip.mythicweapons.upgrade_ready", kills).withStyle(ChatFormatting.GREEN));
+        if (tier >= MAX_TIER) {
+            tip.add(Component.translatable("tooltip.mythicweapons.kills_done", value(String.valueOf(kills)))
+                    .withStyle(s -> s.withColor(tierColor)));
         } else {
-            tip.add(Component.translatable("tooltip.mythicweapons.kills", kills, KILLS_TO_UPGRADE)
-                    .withStyle(ChatFormatting.YELLOW));
+            int need = killsForTier(tier + 1);
+            int filled = Math.min(10, kills * 10 / need);
+            MutableComponent bar = Component.empty();
+            for (int i = 0; i < 10; i++) { // 10 squares = progress to the next tier
+                int c = i < filled ? t.tierColor(tier + 1) : t.dark();
+                bar.append(Component.literal("■").withStyle(s -> s.withColor(c)));
+            }
+            tip.add(Component.translatable("tooltip.mythicweapons.kills", bar,
+                            value(Math.min(kills, need) + "/" + need),
+                            Component.translatable("tooltip.mythicweapons.tier" + (tier + 1)))
+                    .withStyle(s -> s.withColor(t.lore())));
+            if (kills >= need) {
+                tip.add(Component.translatable("tooltip.mythicweapons.upgrade_ready").withStyle(ChatFormatting.GREEN));
+            }
         }
+        tip.add(Component.translatable("tooltip.mythicweapons.details",
+                Component.keybind("key.mythicweapons.weapon_info")).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    private static Component value(String text) {
+        return Component.literal(text).withStyle(ChatFormatting.WHITE);
+    }
+
+    /** 6 -> "6", 1.1 -> "1.1". */
+    public static String formatStat(float v) {
+        return v == Math.floor(v) ? String.valueOf((int) v) : String.format(java.util.Locale.ROOT, "%.1f", v);
     }
 
     // ---------- helpers for abilities ----------

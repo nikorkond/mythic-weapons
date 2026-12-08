@@ -25,7 +25,7 @@ public class StormHammerItem extends MythicWeaponItem {
     private static final double THUNDER_RANGE = 32;
 
     public StormHammerItem() {
-        super("storm_hammer", new float[] {10, 12}, new float[] {0.7f, 0.7f}, List.of(
+        super("storm_hammer", new float[] {10, 12, 14}, new float[] {0.7f, 0.7f, 0.8f}, List.of(
                 new Ability("tremor", "rmb", 1),
                 new Ability("thunder", "shift_rmb", 3)));
     }
@@ -40,16 +40,16 @@ public class StormHammerItem extends MythicWeaponItem {
     }
 
     private boolean tremor(ServerLevel level, ServerPlayer player, int tier) {
-        double radius = tier == 2 ? 5 : 4;
+        double radius = pick(tier, 4, 5, 6);
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
                 player.getBoundingBox().inflate(radius), e -> e != player && e.isAlive() && !e.isSpectator());
         for (LivingEntity e : targets) {
             if (e.distanceTo(player) > radius) continue;
-            e.hurt(player.damageSources().playerAttack(player), 4f);
+            e.hurt(player.damageSources().playerAttack(player), tier >= 3 ? 6f : 4f);
             e.knockback(1.5, player.getX() - e.getX(), player.getZ() - e.getZ());
             e.setDeltaMovement(e.getDeltaMovement().add(0, 0.4, 0));
             e.hurtMarked = true;
-            if (tier == 2) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 9));
+            if (tier >= 2) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, tier >= 3 ? 40 : 20, 9));
         }
         for (int i = 0; i < 24; i++) {
             double a = i * Math.PI * 2 / 24;
@@ -76,12 +76,12 @@ public class StormHammerItem extends MythicWeaponItem {
             point = block.getLocation();
         }
         strike(level, player, point);
-        if (tier == 2) {
+        if (tier >= 2) {
             level.getEntitiesOfClass(LivingEntity.class, new AABB(point, point).inflate(8),
                             e -> e != player && e != target && e.isAlive() && !e.isSpectator())
                     .stream()
                     .sorted(Comparator.comparingDouble(e -> e.position().distanceToSqr(point)))
-                    .limit(2)
+                    .limit(tier >= 3 ? 4 : 2)
                     .forEach(e -> strike(level, player, e.position()));
         }
         return true;

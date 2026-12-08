@@ -1,42 +1,48 @@
 # Mythic Weapons
 
-A Forge mod for Minecraft Java 1.20.1 that adds four mythic weapons. Each weapon has abilities that cost **Power**. It counts **unique kills**, and after 10 of them you can upgrade it to **tier II** on an anvil.
+A Forge mod for Minecraft Java 1.20.1 that adds four mythic weapons. Each weapon has abilities that cost **Power**. It counts **unique kills** and can be upgraded on an anvil to **tier II** (10 unique kills) and **tier III** (25 unique kills).
 
 ![The four weapons](preview/all.png)
 
 > Work in progress: the mod builds and works in game, but there is no release jar yet. Build it yourself (see Development).
 
-| | Weapon | Right Click | Sneak + Right Click | Passive | Damage / speed (I → II) |
-|---|---|---|---|---|---|
-| <img src="preview/rootspear.png" width="48"> | **Rootspear** | Throw (1 Power) | Lunge (1 Power) | Speed II while held | 6 / 1.0 → 8 / 1.1 |
-| <img src="preview/crimson_cleaver.png" width="48"> | **Crimson Cleaver** | Crimson Slash (2 Power) | — | heals 10% / 20% of damage dealt | 9 / 0.8 → 11 / 0.8 |
-| <img src="preview/void_edge.png" width="48"> | **Void Edge** | Void Step (1 Power) | — | +50% / +75% damage from behind | 7 / 1.6 → 9 / 1.6 |
-| <img src="preview/storm_hammer.png" width="48"> | **Storm Hammer** | Tremor (1 Power) | Thunder (3 Power) | — | 10 / 0.7 → 12 / 0.7 |
+| | Weapon | Right Click | Sneak + Right Click | Passive | Damage (I → II → III) | Speed (I → II → III) |
+|---|---|---|---|---|---|---|
+| <img src="preview/rootspear.png" width="48"> | **Rootspear** | Throw (1 Power) | Lunge (1 Power) | Speed while held | 6 → 8 → 10 | 1.0 → 1.1 → 1.2 |
+| <img src="preview/crimson_cleaver.png" width="48"> | **Crimson Cleaver** | Crimson Slash (2 Power) | — | heals part of the damage dealt | 9 → 11 → 13 | 0.8 → 0.8 → 0.9 |
+| <img src="preview/void_edge.png" width="48"> | **Void Edge** | Void Step (1 Power) | — | extra damage from behind | 7 → 9 → 11 | 1.6 → 1.6 → 1.7 |
+| <img src="preview/storm_hammer.png" width="48"> | **Storm Hammer** | Tremor (1 Power) | Thunder (3 Power) | — | 10 → 12 → 14 | 0.7 → 0.7 → 0.8 |
 
 ## Abilities
 
+Each tier makes the abilities stronger. The values are listed as tier I / II / III.
+
 **Rootspear**
-- Throw: 12 damage to the target, and the spear comes back at once. Tier II: 15 damage and Slowness III for 3 s.
-- Lunge: leap in the direction you look. Tier II: a longer leap with slow falling.
-- Agility: Speed II while held. Tier II: also Jump Boost.
+- Throw: 12 / 15 / 18 damage to the target, and the spear comes back at once. Tier II adds Slowness III for 3 s. At tier III, roots hold the target in place for 2 s.
+- Lunge: leap in the direction you look. Tier II leaps further, with slow falling. Tier III leaps furthest and also gives Strength I for 4 s.
+- Agility: while held, Speed II / Speed II and Jump Boost / Speed III and Jump Boost II.
 
 **Crimson Cleaver**
-- Crimson Slash: a 120° slash, 3 blocks long, for 9 damage that sets targets on fire. Tier II: 180°, 4 blocks, 11 damage, and it leaves fire on the ground.
-- Blood Hunger: every hit heals you for part of the damage dealt.
+- Crimson Slash: 9 / 11 / 13 damage that sets targets on fire. It covers a 120° arc of 3 blocks / 180° of 4 blocks / a full circle of 5 blocks. From tier II it leaves fire on the ground. At tier III each enemy hit heals you 1 heart.
+- Blood Hunger: every hit heals 10% / 20% / 30% of the damage dealt.
 
 **Void Edge**
-- Void Step: teleport behind the target, up to 12 blocks away. Tier II: you also turn invisible for 2 s.
-- Backstab: hits from behind deal extra damage.
+- Void Step: teleport behind the target, up to 12 / 12 / 16 blocks away. From tier II you turn invisible (2 s, then 3 s at tier III). At tier III the target gets Weakness II.
+- Backstab: hits from behind deal +50% / +75% / +100% damage.
 
 **Storm Hammer**
-- Tremor: slam the ground and knock back enemies within 4 blocks. Tier II: 5 blocks, and they are stunned for 1 s.
-- Thunder: lightning strikes the target you look at, up to 32 blocks away. Tier II: three bolts, at the target and the two nearest enemies.
+- Tremor: slam the ground and knock back enemies within 4 / 5 / 6 blocks. From tier II they are stunned (1 s, then 2 s at tier III).
+- Thunder: lightning strikes the target you look at, up to 32 blocks away. Tier II adds bolts on the 2 nearest enemies, and tier III on the 4 nearest.
 
 ## How it works
 
-- **Power:** 0 to 5, shown on the action bar (◆◇). You regain 1 Power every 20 seconds and 1 for each kill.
-- **Unique kills:** each mob type counts once, and each player counts once. The count is shown in the item tooltip.
-- **Upgrade:** once a weapon has 10 unique kills, hold it and Sneak + Right Click an anvil. It becomes tier II and gets the enchantment glint.
+- **Power:** 0 to 5. While you hold a mythic weapon, the Power bar takes the place of the experience bar, in the weapon's colours. It charges up: you regain 1 Power every 20 seconds and 1 for each kill.
+- **Unique kills:** each mob type counts once, and each player counts once.
+- **Upgrade:** hold the weapon and Sneak + Right Click an anvil. You need 10 unique kills for tier II and 25 for tier III. Upgraded weapons get the enchantment glint.
+- **Weapon screen:** press **V** while holding a mythic weapon. The screen shows the weapon, its stats with the next tier's values, Power, progress to the next tier, abilities and the mobs it has defeated. Each weapon has its own frame. You can change the key in Controls.
+- **Tooltip:** each weapon's tooltip uses its own colours and shows its stats, abilities and progress to the next tier.
+
+![Weapon screen backgrounds](preview/gui.png)
 
 ## Crafting (temporary)
 
@@ -59,7 +65,9 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
 .\gradlew.bat runClient    # start the game with the mod
 ```
 
-The 3D models come from `tools/gen-models.mjs` (`node tools/gen-models.mjs .`). The script writes the item models, a pixel-art texture for each weapon, the Blockbench projects in `blockbench/` and the images in `preview/`. Running it again overwrites any changes made by hand in Blockbench. More details are in [CLAUDE.md](CLAUDE.md).
+The 3D models come from `tools/gen-models.mjs` (`node tools/gen-models.mjs .`). The script writes the item models, a pixel-art texture for each weapon, the Blockbench projects in `blockbench/` and the images in `preview/`. Running it again overwrites any changes made by hand in Blockbench. The backgrounds of the weapon screens come from `tools/gen-gui.mjs` (`node tools/gen-gui.mjs .`).
+
+To test a tier without collecting kills: `/give @s mythicweapons:storm_hammer{MythicTier:3}`. More details are in [CLAUDE.md](CLAUDE.md).
 
 ## License
 

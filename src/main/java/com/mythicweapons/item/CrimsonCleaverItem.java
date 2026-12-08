@@ -16,22 +16,23 @@ import net.minecraft.world.phys.Vec3;
 /** Crimson Cleaver: wide burning slash; passive life steal on hit (see ModEvents). */
 public class CrimsonCleaverItem extends MythicWeaponItem {
     public CrimsonCleaverItem() {
-        super("crimson_cleaver", new float[] {9, 11}, new float[] {0.8f, 0.8f}, List.of(
+        super("crimson_cleaver", new float[] {9, 11, 13}, new float[] {0.8f, 0.8f, 0.9f}, List.of(
                 new Ability("crimson_slash", "rmb", 2),
                 new Ability("blood_hunger", "passive", 0)));
     }
 
     /** Share of dealt damage healed back on hit. */
     public static float lifeSteal(int tier) {
-        return tier == 2 ? 0.2f : 0.1f;
+        return pick(tier, 0.1f, 0.2f, 0.3f);
     }
 
     @Override
     protected boolean activate(String key, ServerLevel level, ServerPlayer player, ItemStack stack, int tier) {
         if (!key.equals("crimson_slash")) return false;
-        double radius = tier == 2 ? 4 : 3;
-        double minDot = tier == 2 ? 0.0 : 0.5; // 180° or 120° arc
-        float damage = tier == 2 ? 11f : 9f;
+        double radius = pick(tier, 3, 4, 5);
+        double minDot = pick(tier, 0.5f, 0f, -1.01f); // 120°, 180° or a full circle
+        float damage = pick(tier, 9f, 11f, 13f);
+        int hits = 0;
         Vec3 look = flat(player.getLookAngle());
 
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class,
@@ -42,11 +43,14 @@ public class CrimsonCleaverItem extends MythicWeaponItem {
             if (flat(to).dot(look) < minDot) continue;
             e.hurt(player.damageSources().playerAttack(player), damage);
             e.setSecondsOnFire(4);
-            if (tier == 2) igniteGround(level, e.blockPosition());
+            if (tier >= 2) igniteGround(level, e.blockPosition());
+            hits++;
         }
 
-        for (int i = -4; i <= 4; i++) {
-            double angle = Math.atan2(look.z, look.x) + i * (tier == 2 ? Math.PI / 8 : Math.PI / 12);
+        if (tier >= 3 && hits > 0) player.heal(2f * hits); // 1 heart per enemy hit
+        int rays = tier >= 3 ? 12 : 4;
+        for (int i = -rays; i <= rays; i++) {
+            double angle = Math.atan2(look.z, look.x) + i * (tier == 2 ? Math.PI / 8 : Math.PI / 12); // tier III: 25 rays = full circle
             double r = radius * 0.7;
             double x = player.getX() + Math.cos(angle) * r;
             double z = player.getZ() + Math.sin(angle) * r;

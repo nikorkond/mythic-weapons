@@ -1,7 +1,7 @@
 # Mythic Weapons — mod do Minecraft Forge 1.20.1
 
 Mod z „mitycznymi” broniami: każda ma umiejętności płacone **Mocą**, liczy **unikalne zabójstwa**
-i po 10 zabójstwach można ją **ulepszyć do poziomu II** na kowadle.
+i można ją **ulepszyć** na kowadle: poziom II po 10, poziom III po 25 unikalnych zabójstwach.
 
 ## Skąd pomysł (kontekst z czatu, 2026-12-08)
 
@@ -15,20 +15,28 @@ i po 10 zabójstwach można ją **ulepszyć do poziomu II** na kowadle.
 
 ## Bronie
 
-| id | Nazwa (pl) | PPM | Shift+PPM | Pasywna | Obrażenia / szybkość (I → II) |
-|---|---|---|---|---|---|
-| `rootspear` | Włócznia Korzeni | Rzut (1 Moc) | Doskok (1 Moc) | Szybkość II w ręce | 6/1.0 → 8/1.1 |
-| `crimson_cleaver` | Karmazynowy Tasak | Krwawe cięcie (2 Moce) | — | leczenie 10%/20% obrażeń | 9/0.8 → 11/0.8 |
-| `void_edge` | Ostrze Pustki | Krok w pustkę (1 Moc) | — | cios w plecy +50%/+75% | 7/1.6 → 9/1.6 |
-| `storm_hammer` | Młot Burzy | Wstrząs (1 Moc) | Piorun (3 Moce) | — | 10/0.7 → 12/0.7 |
+| id | Nazwa (pl) | PPM | Shift+PPM | Pasywna | Obrażenia I/II/III | Szybkość I/II/III |
+|---|---|---|---|---|---|---|
+| `rootspear` | Włócznia Korzeni | Rzut (1 Moc) | Doskok (1 Moc) | Szybkość II/II+skok/III+skok II | 6/8/10 | 1.0/1.1/1.2 |
+| `crimson_cleaver` | Karmazynowy Tasak | Krwawe cięcie (2 Moce) | — | leczenie 10/20/30% obrażeń | 9/11/13 | 0.8/0.8/0.9 |
+| `void_edge` | Ostrze Pustki | Krok w pustkę (1 Moc) | — | cios w plecy +50/75/100% | 7/9/11 | 1.6/1.6/1.7 |
+| `storm_hammer` | Młot Burzy | Wstrząs (1 Moc) | Piorun (3 Moce) | — | 10/12/14 | 0.7/0.7/0.8 |
 
-Poziom II zmienia też umiejętności (opisy w `lang/*.json`, klucze `ability.mythicweapons.<key>.t1/.t2`).
+Każdy poziom zmienia umiejętności (wartości: `pick(tier, I, II, III)` w klasach broni; opisy w `lang/*.json`,
+klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane przez użytkownika 2026-12-08.
 
 **Wspólny system**
-- Moc: 0–5, w `player.getPersistentData()` (`mythicweapons.power`), +1 co 20 s, +1 za zabójstwo;
-  pokazywana na pasku akcji (◆◇) — bez pakietów sieciowych.
-- Zabójstwa: NBT broni `UniqueKills` (lista typów mobów / `player:<uuid>`), poziom: NBT `MythicTier`.
-- Ulepszenie: Shift+PPM na kowadle przy ≥10 unikalnych zabójstwach → poziom II (połysk enchantu).
+- Moc: 0–5, w `player.getPersistentData()` (`mythicweapons.power`), +1 co 20 s (`tickCount % 400`), +1 za zabójstwo.
+  Każda zmiana idzie do klienta pakietem `PowerSyncPacket` (Moc + faza odnawiania) → `client/ClientPower`.
+- Pasek Mocy (`client/PowerHud`): zamiast paska XP, gdy w ręce mityczna broń; wygląda jak pasek XP
+  (tło z `textures/gui/icons.png`, ciągłe wypełnienie (Moc + ładowanie)/5, liczba w miejscu poziomu XP).
+- Zabójstwa: NBT broni `UniqueKills` (lista typów mobów / `player:<uuid>`), poziom: NBT `MythicTier` (1–3).
+- Ulepszenie: Shift+PPM na kowadle: ≥10 unikalnych → II, ≥25 → III (`killsForTier`), połysk enchantu od II.
+- Ekran broni (`client/WeaponScreen`, klawisz V): tło per broń z `tools/gen-gui.mjs` (`textures/gui/<broń>.png`,
+  panel 300×212 w teksturze 512×256 — stałe układu muszą się zgadzać w obu plikach).
+- Opis przedmiotu: kolory per broń (`item/WeaponTheme`), tło/ramka przez `RenderTooltipEvent.Color`,
+  ukryte linie atrybutów vanilla (`getDefaultTooltipHideFlags`). Kolory poziomów: I = kolor broni, II złoty, III pomarańczowy.
+- Test poziomu bez zabijania: `/give @s mythicweapons:storm_hammer{MythicTier:3}`.
 - Zdobywanie: na razie **tymczasowe przepisy craftingu** (`data/mythicweapons/recipes/`); docelowo rytuał.
 
 ## Struktura
@@ -37,16 +45,22 @@ Poziom II zmienia też umiejętności (opisy w `lang/*.json`, klucze `ability.my
 src/main/java/com/mythicweapons/
   MythicWeapons.java       — @Mod, rejestracja
   ModItems.java            — przedmioty + zakładka kreatywna
-  Power.java               — Moc gracza
-  ModEvents.java           — pasywki (cios w plecy, leczenie, Szybkość), zabójstwa, odnawianie Mocy
-  item/MythicWeaponItem.java — baza: poziomy, zabójstwa, tooltip, ulepszenie, raycast, cząsteczki
+  Power.java               — Moc gracza (serwer), wysyłanie do klienta
+  ModEvents.java           — pasywki (cios w plecy, leczenie, Szybkość), zabójstwa, odnawianie Mocy, sync przy logowaniu
+  item/MythicWeaponItem.java — baza: poziomy 1–3, zabójstwa, tooltip, ulepszenie, raycast, cząsteczki
+  item/WeaponTheme.java    — kolory interfejsu każdej broni (wspólne dla klienta i opisu przedmiotu)
   item/MythicTier.java, RootspearItem, CrimsonCleaverItem, VoidEdgeItem, StormHammerItem
+  network/ModNetwork, PowerSyncPacket — kanał sieciowy (tylko serwer → klient)
+  client/ClientEvents.java — klawisz V, nakładka paska Mocy, ukrycie paska XP, kolory tooltipa
+  client/ClientPower, PowerHud, WeaponScreen
 src/main/resources/
-  assets/mythicweapons/models/item/*.json, textures/item/<broń>.png, lang/pl_pl.json, en_us.json
+  assets/mythicweapons/models/item/*.json, textures/item/<broń>.png, textures/gui/<broń>.png, lang/pl_pl.json, en_us.json
   data/mythicweapons/recipes/*.json
 blockbench/*.bbmodel       — projekty modeli do edycji w Blockbench (tekstura wbudowana)
-preview/*.png              — podgląd modeli z generatora
+preview/*.png              — podgląd modeli (all.png) i teł ekranów (gui.png) z generatorów
 tools/gen-models.mjs       — generator modeli (prostopadłościany w kodzie → .bbmodel + .json + tekstura + podgląd)
+tools/gen-gui.mjs          — generator teł ekranu broni (ramki i ozdoby pixel-art per broń)
+tools/png.mjs              — wspólny zapis PNG
 ```
 
 ## Modele 3D
@@ -88,14 +102,14 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
 - [x] Projekt Forge z MDK, cały kod broni, Moc, zabójstwa, ulepszenie, teksty pl/en, przepisy
 - [x] Pierwsza kompilacja (2026-12-08): `gradlew build` przechodzi bez zmian w kodzie (tylko uwaga o deprecated API),
       `runClient` ładuje grę do menu bez błędów modeli/tekstur moda
-- [ ] Test w grze: każda umiejętność, koszt Mocy, poziom II, opis przedmiotu, modele w ręce/GUI
+- [x] Test w grze przez użytkownika (2026-12-08): „wszystko działa super”
+- [x] Ekran statystyk każdej broni (V), pasek Mocy w miejscu XP, stylizowane opisy, 3 poziomy (2026-12-08)
 - [ ] Poprawić pozycje w ręce (`display` w modelach) w Blockbench → zakładka Display
 - [x] Pikselowe tekstury modeli 3D, każda broń własna (2026-12-08)
 
 ## Pomysły na później
 
 - Prawdziwy rzucany pocisk dla włóczni (encja + renderer) zamiast „rzutu” promieniem z cząsteczkami
-- Pasek Mocy jako własny HUD (wymaga pakietu sieciowego do synchronizacji z klientem)
 - Rytuały zdobywania broni zamiast craftingu (ołtarz, składniki, efekt jak w filmie)
 - Moc zachowywana po śmierci (`PlayerEvent.Clone`) — teraz po śmierci wraca do 5
 - Więcej broni; config z liczbami (obrażenia, koszty, zasięgi)

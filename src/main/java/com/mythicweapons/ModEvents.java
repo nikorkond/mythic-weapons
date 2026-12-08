@@ -18,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -54,9 +55,9 @@ public final class ModEvents {
                 : BuiltInRegistries.ENTITY_TYPE.getKey(dead.getType()).toString();
         boolean isNew = MythicWeaponItem.addKill(held, victim);
         Power.add(player, 1);
-        Power.show(player);
-        if (isNew && MythicWeaponItem.getTier(held) == 1
-                && MythicWeaponItem.getKills(held) == MythicWeaponItem.KILLS_TO_UPGRADE) {
+        int tier = MythicWeaponItem.getTier(held);
+        if (isNew && tier < MythicWeaponItem.MAX_TIER
+                && MythicWeaponItem.getKills(held) == MythicWeaponItem.killsForTier(tier + 1)) {
             player.displayClientMessage(Component.translatable("message.mythicweapons.upgrade_ready", held.getHoverName())
                     .withStyle(ChatFormatting.GREEN), false);
         }
@@ -68,14 +69,23 @@ public final class ModEvents {
         if (player.tickCount % Power.REGEN_TICKS == 0 && Power.get(player) < Power.MAX) Power.add(player, 1);
 
         ItemStack held = player.getMainHandItem();
-        if (!(held.getItem() instanceof MythicWeaponItem)) return;
-        if (player.tickCount % 40 == 0) Power.show(player);
         if (held.getItem() instanceof RootspearItem && player.tickCount % 20 == 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 1, true, false));
-            if (MythicWeaponItem.getTier(held) == 2) {
-                player.addEffect(new MobEffectInstance(MobEffects.JUMP, 40, 0, true, false));
+            int tier = MythicWeaponItem.getTier(held);
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, tier >= 3 ? 2 : 1, true, false));
+            if (tier >= 2) {
+                player.addEffect(new MobEffectInstance(MobEffects.JUMP, 40, tier >= 3 ? 1 : 0, true, false));
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) Power.sync(player);
+    }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) Power.sync(player);
     }
 
     private ModEvents() {}

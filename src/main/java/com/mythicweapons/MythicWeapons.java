@@ -1,5 +1,6 @@
 package com.mythicweapons;
 
+import com.mythicweapons.network.ModNetwork;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -12,5 +13,6 @@ public final class MythicWeapons {
         IEventBus modBus = context.getModEventBus();
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
+        ModNetwork.register();
     }
 }
