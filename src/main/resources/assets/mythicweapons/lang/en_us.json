@@ -57,6 +57,7 @@
   "ability.mythicweapons.thunder.t3": "Five bolts: the target and the four nearest enemies.",
   "hud.mythicweapons.power": "Power",
   "message.mythicweapons.no_power": "Not enough Power!",
+  "message.mythicweapons.cooldown": "%s — ready in %s s",
   "message.mythicweapons.no_target": "No target in range",
   "message.mythicweapons.need_kills": "Needs %2$s unique kills (you have %1$s)",
   "message.mythicweapons.already_upgraded": "This weapon is already at the highest tier",

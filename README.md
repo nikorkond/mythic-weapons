@@ -39,6 +39,7 @@ Each tier makes the abilities stronger. The values are listed as tier I / II / I
 ## How it works
 
 - **Power:** 0 to 5. While you hold a mythic weapon, the Power bar takes the place of the experience bar, in the weapon's colours. It charges up: you regain 1 Power every 20 seconds and 1 for each kill.
+- **Cooldowns:** every ability also has its own cooldown, shorter at higher tiers: Throw 6/5/4 s, Lunge 5/4/3 s, Crimson Slash 8/7/6 s, Void Step 6/5/4 s, Tremor 8/7/6 s, Thunder 20/16/12 s. The weapon's hotbar slot shows the right-click cooldown as a white sweep and the sneak ability's cooldown as a thin coloured bar along the top. A soft chime plays when an ability is ready. Cooldowns carry over relogging and death.
 - **Unique kills:** each mob type counts once, and each player counts once.
 - **Upgrade:** hold the weapon and Sneak + Right Click an anvil. You need 10 unique kills for tier II and 25 for tier III. Upgraded weapons get the enchantment glint.
 - **Weapon screen:** press **V** while holding a mythic weapon. The screen shows the weapon, its stats with the next tier's values, Power, progress to the next tier, abilities and the mobs it has defeated. Each weapon has its own frame. You can change the key in Controls.

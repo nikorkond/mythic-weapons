@@ -195,6 +195,13 @@ public class WeaponScreen extends Screen {
             if (a.cost() > 0) {
                 head.append(Component.literal("  " + "◆".repeat(a.cost())).withStyle(s -> s.withColor(theme.title())));
             }
+            if (a.active()) { // cooldown: the time left while it's running, otherwise its length
+                int left = ClientCooldowns.remaining(a.key());
+                head.append(left > 0
+                        ? Component.literal("  ⌛" + MythicWeaponItem.formatSeconds(left) + "s").withStyle(ChatFormatting.RED)
+                        : Component.literal("  ⌛" + MythicWeaponItem.formatStat(a.cooldownSeconds(tier)) + "s")
+                                .withStyle(s -> s.withColor(LABEL)));
+            }
             g.drawString(font, head, x, y, VALUE, true);
             y += 10;
             for (FormattedCharSequence line : font.split(

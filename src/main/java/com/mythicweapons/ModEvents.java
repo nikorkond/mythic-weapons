@@ -137,7 +137,16 @@ public final class ModEvents {
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) Power.sync(player);
+        if (event.getEntity() instanceof ServerPlayer player) {
+            Power.sync(player);
+            AbilityCooldowns.sync(player);
+        }
+    }
+
+    /** Cooldowns carry over death, so dying doesn't reset them. */
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone event) {
+        AbilityCooldowns.copy(event.getOriginal(), event.getEntity());
     }
 
     @SubscribeEvent

@@ -3,6 +3,7 @@ package com.mythicweapons.item;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.mythicweapons.Fx;
+import com.mythicweapons.AbilityCooldowns;
 import com.mythicweapons.Power;
 import java.util.List;
 import java.util.function.Predicate;
@@ -55,10 +56,31 @@ public abstract class MythicWeaponItem extends SwordItem {
     private static final int[] KILLS_FOR_TIER = {0, 0, 10, 25};
     private static final String TAG_TIER = "MythicTier";
     private static final String TAG_KILLS = "UniqueKills";
-    private static final int ABILITY_COOLDOWN = 10;
+    /**
+     * type: "rmb" (right click), "shift_rmb" (sneak + right click) or "passive".
+     * cooldown: seconds before the ability can be used again, at tier I, II and III.
+     */
+    public record Ability(String key, String type, int cost, float[] cooldown) {
+        public Ability(String key, String type, int cost, float cdI, float cdII, float cdIII) {
+            this(key, type, cost, new float[] {cdI, cdII, cdIII});
+        }
 
-    /** type: "rmb" (right click), "shift_rmb" (sneak + right click) or "passive". */
-    public record Ability(String key, String type, int cost) {}
+        public static Ability passive(String key) {
+            return new Ability(key, "passive", 0, 0, 0, 0);
+        }
+
+        public boolean active() {
+            return !type.equals("passive");
+        }
+
+        public float cooldownSeconds(int tier) {
+            return cooldown[Math.max(1, Math.min(MAX_TIER, tier)) - 1];
+        }
+
+        public int cooldownTicks(int tier) {
+            return Math.round(cooldownSeconds(tier) * 20);
+        }
+    }
 
     private final String id;
     private final float[] damage;
@@ -177,6 +199,13 @@ public abstract class MythicWeaponItem extends SwordItem {
         if (level.isClientSide()) return InteractionResultHolder.success(stack);
 
         ServerPlayer sp = (ServerPlayer) player;
+        int left = AbilityCooldowns.remaining(sp, ability.key());
+        if (left > 0) {
+            sp.displayClientMessage(Component.translatable("message.mythicweapons.cooldown",
+                    Component.translatable("ability.mythicweapons." + ability.key()),
+                    formatSeconds(left)).withStyle(ChatFormatting.RED), true);
+            return InteractionResultHolder.fail(stack);
+        }
         if (!Power.tryConsume(sp, ability.cost())) {
             sp.displayClientMessage(Component.translatable("message.mythicweapons.no_power")
                     .withStyle(ChatFormatting.RED), true);
@@ -186,7 +215,7 @@ public abstract class MythicWeaponItem extends SwordItem {
             Power.add(sp, ability.cost());
             return InteractionResultHolder.fail(stack);
         }
-        sp.getCooldowns().addCooldown(this, ABILITY_COOLDOWN);
+        AbilityCooldowns.start(sp, ability.key(), ability.cooldownTicks(getTier(stack)));
         return InteractionResultHolder.success(stack);
     }
 
@@ -262,6 +291,10 @@ public abstract class MythicWeaponItem extends SwordItem {
             if (a.cost() > 0) {
                 line.append(Component.literal(" " + "◆".repeat(a.cost())).withStyle(s -> s.withColor(t.title())));
             }
+            if (a.active()) {
+                line.append(Component.literal(" ⌛" + formatStat(a.cooldownSeconds(tier)) + "s")
+                        .withStyle(ChatFormatting.DARK_GRAY));
+            }
             tip.add(line);
             tip.add(Component.literal("  ")
                     .append(Component.translatable("ability.mythicweapons." + a.key() + ".t" + tier))
@@ -295,6 +328,11 @@ public abstract class MythicWeaponItem extends SwordItem {
 
     private static Component value(String text) {
         return Component.literal(text).withStyle(ChatFormatting.WHITE);
+    }
+
+    /** Ticks -> seconds with one decimal: 63 -> "3.2". */
+    public static String formatSeconds(int ticks) {
+        return String.format(java.util.Locale.ROOT, "%.1f", Math.ceil(ticks / 2.0) / 10.0);
     }
 
     /** 6 -> "6", 1.1 -> "1.1". */

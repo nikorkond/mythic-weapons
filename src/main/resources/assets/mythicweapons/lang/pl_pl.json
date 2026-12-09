@@ -57,6 +57,7 @@
   "ability.mythicweapons.thunder.t3": "Pięć piorunów: w cel i czterech najbliższych wrogów.",
   "hud.mythicweapons.power": "Moc",
   "message.mythicweapons.no_power": "Za mało Mocy!",
+  "message.mythicweapons.cooldown": "%s — odnawia się jeszcze %s s",
   "message.mythicweapons.no_target": "Brak celu w zasięgu",
   "message.mythicweapons.need_kills": "Potrzeba %2$s unikalnych zabójstw (masz %1$s)",
   "message.mythicweapons.already_upgraded": "Ta broń ma już najwyższy poziom",

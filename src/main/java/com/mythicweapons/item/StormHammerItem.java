@@ -30,8 +30,8 @@ public class StormHammerItem extends MythicWeaponItem {
 
     public StormHammerItem() {
         super("storm_hammer", new float[] {10, 12, 14}, new float[] {0.7f, 0.7f, 0.8f}, List.of(
-                new Ability("tremor", "rmb", 1),
-                new Ability("thunder", "shift_rmb", 3)));
+                new Ability("tremor", "rmb", 1, 8, 7, 6),
+                new Ability("thunder", "shift_rmb", 3, 20, 16, 12)));
     }
 
     @Override

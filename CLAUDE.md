@@ -30,6 +30,11 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
   Każda zmiana idzie do klienta pakietem `PowerSyncPacket` (Moc + faza odnawiania) → `client/ClientPower`.
 - Pasek Mocy (`client/PowerHud`): zamiast paska XP, gdy w ręce mityczna broń; wygląda jak pasek XP
   (tło z `textures/gui/icons.png`, ciągłe wypełnienie (Moc + ładowanie)/5, liczba w miejscu poziomu XP).
+- Cooldowny umiejętności (`AbilityCooldowns`): osobny na każdą umiejętność, sekundy I/II/III w `Ability`
+  (rzut 6/5/4, doskok 5/4/3, krwawe cięcie 8/7/6, krok w pustkę 6/5/4, wstrząs 8/7/6, piorun 20/16/12).
+  Czas gotowości (game time) w `getPersistentData()` (`mythicweapons.cooldowns`), kopiowany przy śmierci (`PlayerEvent.Clone`);
+  do klienta `CooldownSyncPacket` → `client/ClientCooldowns`; na slocie `client/CooldownDecorator`
+  (PPM — biała zasłona jak vanilla, Shift+PPM — pasek u góry slotu), dźwięk gotowości, czas w ekranie V i opisie.
 - Zabójstwa: NBT broni `UniqueKills` (lista typów mobów / `player:<uuid>`), poziom: NBT `MythicTier` (1–3).
 - Ulepszenie: Shift+PPM na kowadle: ≥10 unikalnych → II, ≥25 → III (`killsForTier`), połysk enchantu od II.
 - Ekran broni (`client/WeaponScreen`, klawisz V): tło per broń z `tools/gen-gui.mjs` (`textures/gui/<broń>.png`,

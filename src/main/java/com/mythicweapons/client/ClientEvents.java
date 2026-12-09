@@ -7,7 +7,10 @@ import com.mythicweapons.item.WeaponTheme;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
+import com.mythicweapons.ModItems;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderTooltipEvent;
@@ -18,7 +21,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-/** Client only: the weapon screen key, the Power bar, the Power charge clock, tooltip colours. */
+/** Client only: the weapon screen key, the Power bar, the Power charge clock, cooldowns, tooltip colours. */
 public final class ClientEvents {
     public static final KeyMapping WEAPON_INFO = new KeyMapping("key.mythicweapons.weapon_info",
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.mythicweapons");
@@ -35,6 +38,11 @@ public final class ClientEvents {
             event.registerAbove(VanillaGuiOverlay.EXPERIENCE_BAR.id(), "power_bar", PowerHud::render);
         }
 
+        @SubscribeEvent
+        public static void registerDecorations(RegisterItemDecorationsEvent event) {
+            for (var item : ModItems.ITEMS.getEntries()) event.register(item.get(), CooldownDecorator.INSTANCE);
+        }
+
         private ModBus() {}
     }
 
@@ -44,13 +52,21 @@ public final class ClientEvents {
         public static void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null && !mc.isPaused()) ClientPower.tick();
+            if (mc.player != null && !mc.isPaused()) {
+                ClientPower.tick();
+                ClientCooldowns.tick();
+            }
             while (WEAPON_INFO.consumeClick()) {
                 if (mc.player != null && mc.screen == null
                         && mc.player.getMainHandItem().getItem() instanceof MythicWeaponItem) {
                     mc.setScreen(new WeaponScreen());
                 }
             }
+        }
+
+        @SubscribeEvent
+        public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+            ClientCooldowns.clear();
         }
 
         /** The Power bar takes the experience bar's place while a mythic weapon is held. */

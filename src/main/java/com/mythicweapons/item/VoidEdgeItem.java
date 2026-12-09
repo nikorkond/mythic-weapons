@@ -22,8 +22,8 @@ public class VoidEdgeItem extends MythicWeaponItem {
 
     public VoidEdgeItem() {
         super("void_edge", new float[] {7, 9, 11}, new float[] {1.6f, 1.6f, 1.7f}, List.of(
-                new Ability("void_step", "rmb", 1),
-                new Ability("backstab", "passive", 0)));
+                new Ability("void_step", "rmb", 1, 6, 5, 4),
+                Ability.passive("backstab")));
     }
 
     /** Damage multiplier for hits from behind. */

@@ -20,9 +20,9 @@ public class RootspearItem extends MythicWeaponItem {
 
     public RootspearItem() {
         super("rootspear", new float[] {6, 8, 10}, new float[] {1.0f, 1.1f, 1.2f}, List.of(
-                new Ability("throw", "rmb", 1),
-                new Ability("lunge", "shift_rmb", 1),
-                new Ability("agility", "passive", 0)));
+                new Ability("throw", "rmb", 1, 6, 5, 4),
+                new Ability("lunge", "shift_rmb", 1, 5, 4, 3),
+                Ability.passive("agility")));
     }
 
     @Override

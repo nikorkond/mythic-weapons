@@ -19,8 +19,8 @@ import net.minecraft.world.phys.Vec3;
 public class CrimsonCleaverItem extends MythicWeaponItem {
     public CrimsonCleaverItem() {
         super("crimson_cleaver", new float[] {9, 11, 13}, new float[] {0.8f, 0.8f, 0.9f}, List.of(
-                new Ability("crimson_slash", "rmb", 2),
-                new Ability("blood_hunger", "passive", 0)));
+                new Ability("crimson_slash", "rmb", 2, 8, 7, 6),
+                Ability.passive("blood_hunger")));
     }
 
     /** Share of dealt damage healed back on hit. */
