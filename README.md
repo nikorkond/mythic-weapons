@@ -4,7 +4,9 @@ A Forge mod for Minecraft Java 1.20.1 that adds four mythic weapons. Each weapon
 
 ![The four weapons](preview/all.png)
 
-> Work in progress: the mod builds and works in game, but there is no release jar yet. Build it yourself (see Development).
+## Installation
+
+You need **Minecraft Java 1.20.1** with **Forge 47.x** (made with 47.4.29). Download `mythicweapons-<version>.jar` from [Releases](../../releases) and put it in the `mods` folder (on Windows: `%APPDATA%.minecraftmods`), then start the Forge 1.20.1 profile. On a server the jar goes in the server's `mods` folder, and players need the mod too.
 
 | | Weapon | Right Click | Sneak + Right Click | Passive | Damage (I → II → III) | Speed (I → II → III) |
 |---|---|---|---|---|---|---|
