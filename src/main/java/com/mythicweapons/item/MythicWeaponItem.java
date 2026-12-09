@@ -2,12 +2,12 @@ package com.mythicweapons.item;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import com.mythicweapons.Fx;
 import com.mythicweapons.Power;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -213,7 +213,7 @@ public abstract class MythicWeaponItem extends SwordItem {
             Vec3 p = ctx.getClickLocation();
             level.playSound(null, p.x, p.y, p.z, SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 1f, 0.8f);
             level.playSound(null, p.x, p.y, p.z, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1f, 1f);
-            ((ServerLevel) level).sendParticles(ParticleTypes.TOTEM_OF_UNDYING, p.x, p.y + 0.5, p.z, 40, 0.3, 0.5, 0.3, 0.3);
+            upgradeEffect((ServerLevel) level, player, p, tier + 1);
             player.displayClientMessage(Component.translatable("message.mythicweapons.upgraded", stack.getHoverName(),
                             Component.translatable("tooltip.mythicweapons.tier" + (tier + 1)))
                     .withStyle(ChatFormatting.GOLD), false);
@@ -302,6 +302,55 @@ public abstract class MythicWeaponItem extends SwordItem {
         return v == Math.floor(v) ? String.valueOf((int) v) : String.format(java.util.Locale.ROOT, "%.1f", v);
     }
 
+    // ---------- visual effects (server side: everyone nearby sees them) ----------
+
+    public WeaponTheme theme() {
+        return WeaponTheme.of(id);
+    }
+
+    /** Particles around the weapon while it is held; called every few ticks (see ModEvents). */
+    public void heldEffect(ServerLevel level, Player player, int tier) {}
+
+    /** Particles on the target when this weapon (or one of its abilities) hurts it. */
+    public void hitEffect(ServerLevel level, LivingEntity target, int tier) {}
+
+    /** Souls leave the body and a small spiral in the weapon's colours rises; more for a new unique kill. */
+    public void killEffect(ServerLevel level, LivingEntity dead, boolean newKill) {
+        Vec3 at = dead.position().add(0, dead.getBbHeight() * 0.5, 0);
+        for (int i = 0; i < (newKill ? 8 : 4); i++) {
+            Fx.moving(level, ParticleTypes.SOUL, jitter(level, at, 0.4), new Vec3(0, 0.06 + level.random.nextDouble() * 0.05, 0));
+        }
+        Fx.risingSpiral(level, Fx.dust(theme().accent(), 0.9f), dead.position(), 0.6, 1.8, 10, 2);
+        if (newKill) Fx.burst(level, Fx.dust(theme().light(), 1.2f), at, 14, 0.15);
+    }
+
+    /** Upgrade: a rising spiral in the new tier's colour, a flash on the anvil and a shockwave. */
+    public void upgradeEffect(ServerLevel level, Player player, Vec3 anvil, int newTier) {
+        int color = theme().tierColor(newTier);
+        Fx.risingSpiral(level, Fx.dust(color, 1.3f), player.position(), 1.3, 2.6, 30, 3);
+        Fx.risingSpiral(level, Fx.dust(theme().light(), 0.9f), player.position(), 0.9, 2.2, 30, 2);
+        Fx.shockwave(level, Fx.dust(color, 1.5f), player.position().add(0, 0.1, 0), 3.5, 10);
+        Fx.dot(level, ParticleTypes.FLASH, anvil.add(0, 0.6, 0));
+        Fx.burst(level, ParticleTypes.END_ROD, anvil.add(0, 0.6, 0), 25, 0.12);
+        if (newTier >= 3) Fx.later(20, () -> Fx.burst(level, ParticleTypes.TOTEM_OF_UNDYING, player.position().add(0, 1.2, 0), 60, 0.5));
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
+                SoundSource.PLAYERS, 0.8f, newTier >= 3 ? 0.9f : 1.1f);
+    }
+
+    /** Roughly where the weapon is: in front of the right side of the player's chest. */
+    protected static Vec3 handPos(Player p) {
+        double yaw = Math.toRadians(p.getYRot());
+        Vec3 forward = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
+        Vec3 right = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw));
+        return p.position().add(0, p.getBbHeight() * 0.55, 0).add(forward.scale(0.35)).add(right.scale(0.35));
+    }
+
+    /** A random point within r of at. */
+    protected static Vec3 jitter(ServerLevel level, Vec3 at, double r) {
+        return at.add((level.random.nextDouble() - 0.5) * 2 * r, (level.random.nextDouble() - 0.5) * 2 * r,
+                (level.random.nextDouble() - 0.5) * 2 * r);
+    }
+
     // ---------- helpers for abilities ----------
 
     /** First living entity along the player's view, blocks stop the ray. */
@@ -329,14 +378,6 @@ public abstract class MythicWeaponItem extends SwordItem {
         return player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
     }
 
-    protected static void particleLine(ServerLevel level, Vec3 from, Vec3 to, ParticleOptions particle) {
-        int steps = Math.max(1, (int) (from.distanceTo(to) * 3));
-        Vec3 delta = to.subtract(from);
-        for (int i = 0; i <= steps; i++) {
-            Vec3 p = from.add(delta.scale(i / (double) steps));
-            level.sendParticles(particle, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-        }
-    }
 
     /** Unit vector of the horizontal part of v (or zero). */
     public static Vec3 flat(Vec3 v) {

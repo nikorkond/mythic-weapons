@@ -1,8 +1,10 @@
 package com.mythicweapons.item;
 
+import com.mythicweapons.Fx;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -14,6 +16,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -51,11 +55,13 @@ public class StormHammerItem extends MythicWeaponItem {
             e.hurtMarked = true;
             if (tier >= 2) e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, tier >= 3 ? 40 : 20, 9));
         }
-        for (int i = 0; i < 24; i++) {
-            double a = i * Math.PI * 2 / 24;
-            level.sendParticles(ParticleTypes.CLOUD, player.getX() + Math.cos(a) * radius * 0.6, player.getY() + 0.1,
-                    player.getZ() + Math.sin(a) * radius * 0.6, 2, 0.1, 0.05, 0.1, 0.02);
-        }
+        // shockwave: chunks of the ground under you and a ring of dust run outward; tier III sends a second wave
+        BlockState ground = level.getBlockState(player.blockPosition().below());
+        Vec3 feet = player.position().add(0, 0.1, 0);
+        if (!ground.isAir()) Fx.shockwave(level, new BlockParticleOption(ParticleTypes.BLOCK, ground), feet, radius, 8);
+        Fx.shockwave(level, Fx.dust(theme().light(), 1.4f), feet.add(0, 0.2, 0), radius, 8);
+        Fx.shockwave(level, ParticleTypes.ELECTRIC_SPARK, feet.add(0, 0.4, 0), radius * 0.8, 6);
+        if (tier >= 3) Fx.later(6, () -> Fx.shockwave(level, Fx.dust(theme().accent(), 1.6f), feet.add(0, 0.2, 0), radius, 8));
         level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.2, player.getZ(), 2, 0.5, 0, 0.5, 0);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.7f, 1.2f);
         return true;
@@ -87,7 +93,28 @@ public class StormHammerItem extends MythicWeaponItem {
         return true;
     }
 
+    @Override
+    public void heldEffect(ServerLevel level, Player player, int tier) {
+        // static crackling around the head; more each tier
+        for (int i = 0; i < tier; i++) {
+            if (level.random.nextFloat() < 0.5f) Fx.dot(level, ParticleTypes.ELECTRIC_SPARK, jitter(level, handPos(player).add(0, 0.3, 0), 0.3));
+        }
+        if (tier >= 3 && level.random.nextFloat() < 0.25f) Fx.dot(level, Fx.dust(theme().accent(), 0.8f), jitter(level, handPos(player), 0.35));
+    }
+
+    @Override
+    public void hitEffect(ServerLevel level, LivingEntity target, int tier) {
+        Vec3 at = target.position().add(0, target.getBbHeight() * 0.6, 0);
+        Fx.burst(level, ParticleTypes.ELECTRIC_SPARK, at, 10 + tier * 4, 0.3);
+        Fx.burst(level, Fx.dust(theme().accent(), 1.0f), at, 5, 0.12);
+    }
+
     private static void strike(ServerLevel level, ServerPlayer player, Vec3 at) {
+        // a charged ring marks the spot, sparks fly up
+        Fx.ring(level, ParticleTypes.ELECTRIC_SPARK, at.add(0, 0.2, 0), 1.2, 16);
+        Fx.ring(level, Fx.dust(0xFFFFF07A, 1.3f), at.add(0, 0.1, 0), 0.8, 12);
+        for (int i = 0; i < 6; i++) Fx.moving(level, ParticleTypes.ELECTRIC_SPARK, at.add(0, 0.3, 0),
+                new Vec3((level.random.nextDouble() - 0.5) * 0.3, 0.4 + level.random.nextDouble() * 0.3, (level.random.nextDouble() - 0.5) * 0.3));
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
         if (bolt == null) return;
         bolt.moveTo(at.x, at.y, at.z);

@@ -41,6 +41,7 @@ Each tier makes the abilities stronger. The values are listed as tier I / II / I
 - **Upgrade:** hold the weapon and Sneak + Right Click an anvil. You need 10 unique kills for tier II and 25 for tier III. Upgraded weapons get the enchantment glint.
 - **Weapon screen:** press **V** while holding a mythic weapon. The screen shows the weapon, its stats with the next tier's values, Power, progress to the next tier, abilities and the mobs it has defeated. Each weapon has its own frame. You can change the key in Controls.
 - **Tooltip:** each weapon's tooltip uses its own colours and shows its stats, abilities and progress to the next tier.
+- **Visual effects:** every ability has its own particle effects, such as a leaf helix for the thrown spear, a crescent that sweeps around the Crimson Slash, a collapsing rift for Void Step, a shockwave of ground debris for Tremor and a charged ring under each lightning bolt. Hits, kills and upgrades have effects in the weapon's colours. When you stand still for 3 seconds, particles start to come off the held weapon (more with each tier). At tier III, two motes also circle around you. The server sends these particles, so other players see them too.
 
 ![Weapon screen backgrounds](preview/gui.png)
 

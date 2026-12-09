@@ -36,7 +36,12 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
   panel 300×212 w teksturze 512×256 — stałe układu muszą się zgadzać w obu plikach).
 - Opis przedmiotu: kolory per broń (`item/WeaponTheme`), tło/ramka przez `RenderTooltipEvent.Color`,
   ukryte linie atrybutów vanilla (`getDefaultTooltipHideFlags`). Kolory poziomów: I = kolor broni, II złoty, III pomarańczowy.
+- Efekty wizualne: `Fx.java` (cząsteczki z serwera, widzą wszyscy + mini-harmonogram `Fx.later` dla efektów
+  na kilka ticków: shockwave, risingSpiral). Haki w `MythicWeaponItem`: `heldEffect`, `hitEffect`, `killEffect`,
+  `upgradeEffect`; umiejętności mają własne efekty w klasach broni. Efekty wokół gracza (w ręce, aura III)
+  tylko po 3 s stania w miejscu (`ModEvents.standingStill`) — życzenie użytkownika 2026-12-09.
 - Test poziomu bez zabijania: `/give @s mythicweapons:storm_hammer{MythicTier:3}`.
+- Ulepszenie bez zabijania: `/give @s mythicweapons:rootspear{UniqueKills:["a","b","c","d","e","f","g","h","i","j"]}`.
 - Zdobywanie: na razie **tymczasowe przepisy craftingu** (`data/mythicweapons/recipes/`); docelowo rytuał.
 
 ## Struktura
@@ -44,6 +49,7 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
 ```
 src/main/java/com/mythicweapons/
   MythicWeapons.java       — @Mod, rejestracja
+  Fx.java                  — efekty cząsteczkowe (serwer) + harmonogram efektów na kilka ticków
   ModItems.java            — przedmioty + zakładka kreatywna
   Power.java               — Moc gracza (serwer), wysyłanie do klienta
   ModEvents.java           — pasywki (cios w plecy, leczenie, Szybkość), zabójstwa, odnawianie Mocy, sync przy logowaniu
@@ -104,6 +110,7 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
       `runClient` ładuje grę do menu bez błędów modeli/tekstur moda
 - [x] Test w grze przez użytkownika (2026-12-08): „wszystko działa super”
 - [x] Ekran statystyk każdej broni (V), pasek Mocy w miejscu XP, stylizowane opisy, 3 poziomy (2026-12-08)
+- [x] Efekty wizualne: umiejętności, trafienia, zabójstwa, ulepszenie, aura w ręce po 3 s bezruchu (2026-12-09)
 - [ ] Poprawić pozycje w ręce (`display` w modelach) w Blockbench → zakładka Display
 - [x] Pikselowe tekstury modeli 3D, każda broń własna (2026-12-08)
 
