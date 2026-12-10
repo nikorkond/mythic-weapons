@@ -103,6 +103,12 @@ Kształty broni to tablice prostopadłościanów w skrypcie (`W = {...}`), każd
 pixel-art (2 piksele na jednostkę modelu, każda ściana osobno w atlasie), malowaną funkcją `shade()`: rampy kolorów
 materiałów (`RAMP`), fazki na krawędziach ścian, lekki szum, wzory (słoje, nerw liścia, iskry, rysy). Podgląd: `preview/all.png`.
 Na podgląd bez ruszania projektu: `node tools/gen-models.mjs <katalog tymczasowy>`.
+Od 2026-12-10 każda broń ma własny malarz (`rootPaint`, `cleaverPaint`, `darkPaint`, `stormPaint`; prefiksy materiałów r_/k_/d_/s_).
+Życzenia użytkownika: piksele D=2 (nie drobniejsze), **żadnych elementów pod kątem**, **bez losowego szumu** (detale rysowane celowo),
+bez poświaty wokół miecza. Elementy z `forge_data` (block/sky light 15) świecą w ciemności (zbiór `GLOW`). Tasak jest odbity `mirrorX`,
+żeby krawędź w ręce była z przodu. Modele muszą mieścić się w -16..32 (generator przesuwa za wysokie w dół).
+Podgląd z przodu / przybliżony: `PREVIEW_FRONT=1`, `PREVIEW_SCALE=24`.
+Ostrze Pustki ma własne malarze (`longPaint`/`enderPaint`/`voidPaint`, wariant `VOID_STYLE`, domyślnie dark; piksele jak w innych broniach — D=2, życzenie użytkownika; poświata półprzezroczysta, `forge_data` = świeci w ciemności, bez elementów pod kątem — życzenie użytkownika); wygląd inspirowany obrazem „VOID” (VIK CLEO NATURIN) — nie kopiować 1:1, w README sekcja Credits (2026-12-10).
 Styl zaakceptowany przez użytkownika 2026-12-08 (wcześniej odrzucił płaskie sprite’y 2D — chce modele 3D).
 **Uwaga:** ponowne uruchomienie skryptu nadpisuje `blockbench/*.bbmodel` i modele w `assets` — po ręcznej
 edycji w Blockbench (`C:\Users\nikor\AppData\Local\Programs\Blockbench`) już go nie uruchamiać,

@@ -85,6 +85,10 @@ The 3D models come from `tools/gen-models.mjs` (`node tools/gen-models.mjs .`). 
 
 To test a tier without collecting kills: `/give @s mythicweapons:storm_hammer{MythicTier:3}`. More details are in [CLAUDE.md](CLAUDE.md).
 
+## Credits
+
+The look of the **Void Edge** is inspired by artwork of a dark longsword with a glowing violet fuller and a violet gem in the cross guard (author unknown). Earlier versions are kept in `tools/gen-models.mjs` (`VOID_STYLE`): `longsword`, inspired by a fan render of a glowing violet longsword; `crystal`, inspired by "Enderwalk" by ALISHMII; and `ring`, inspired by "VOID" by VIK CLEO NATURIN. The models and textures in this mod are our own pixel-art versions, not copies of the artworks.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
