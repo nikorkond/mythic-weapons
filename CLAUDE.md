@@ -47,13 +47,34 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
   tylko po 3 s stania w miejscu (`ModEvents.standingStill`) — życzenie użytkownika 2026-12-09.
 - Test poziomu bez zabijania: `/give @s mythicweapons:storm_hammer{MythicTier:3}`.
 - Ulepszenie bez zabijania: `/give @s mythicweapons:rootspear{UniqueKills:["a","b","c","d","e","f","g","h","i","j"]}`.
-- Zdobywanie: na razie **tymczasowe przepisy craftingu** (`data/mythicweapons/recipes/`); docelowo rytuał.
+- Zdobywanie: **ołtarze** (bez craftingu, przepisy usunięte 2026-12-10). Osobny blok na każdą broń
+  (`block/AltarBlock`, rejestracja i ofiary w `ModBlocks`): PPM z ofiarą w ekwipunku → rytuał 5 s (`AltarRitual`,
+  efekty przez `Fx.later`, na koniec piorun tylko wizualny i broń wisi bez grawitacji 1 blok nad ziemią i nie znika); w kreatywnym za darmo;
+  zniszczenie ołtarza w trakcie oddaje ofiarę.
+  Nad ołtarzem tablica (zawsze przodem do kamery, do 12 bloków): „Tworzy: …” + wiersz na każdy przedmiot ofiary
+  z ikonką, nazwą i licznikiem posiadane/potrzebne (zielony/czerwony; w kreatywnym ×N): `block/AltarBlockEntity`
+  (bez danych) + `client/AltarRenderer`.
+  **Jednorazowy**: po rytuale ołtarz się rozpada (życzenie użytkownika 2026-12-10). Ołtarze niezniszczalne w survivalu (strength -1).
+  Ofiary: włócznia: 32 bloki szmaragdu, 1 jajo sniffera, 5 szablonów Wild armor trim,
+  3 sztabki netherytu, 2 patyki, 64 bloki mchu; tasak: 16 płomiennych prętów, 32 brodawki netheru, 32 bloki złota,
+  3 sztabki netherytu, 3 odłamki netherytu, 1 gwiazda Netheru; ostrze pustki: 8 skrzyń Endu, 16 pereł Endu,
+  1 netherytowy miecz, 16 odłamków echa, 2 sztabki netherytu, 64 odłamki ametystu; młot: 32 bloki żelaza,
+  64 bloki miedzi, 16 piorunochronów, 2 patyki, 3 sztabki netherytu, 16 bloków redstone'a. Wszystkie ofiary ustalił użytkownik 2026-12-10.
+  Wygląd: `node tools/gen-altars.mjs .` (model postumentu + tekstury 16×16, podgląd `preview/altars.png`).
+- Struktura z ołtarzami: użytkownik zbuduje sam i zapisze blokiem struktury jako `mythicweapons:<nazwa>`;
+  plik .nbt → `data/mythicweapons/structures/`; stawiana tylko komendą `/place template mythicweapons:<nazwa> ~ ~ ~`
+  (bez generowania w świecie — decyzja użytkownika 2026-12-10).
+  Osobna struktura na każdą broń, `<broń>_shrine.nbt`. Jest już `rootspear_shrine` (43×38×48, z Ołtarzem Korzeni,
+  2026-12-10); pozostałe trzy użytkownik dopiero zbuduje.
 
 ## Struktura
 
 ```
 src/main/java/com/mythicweapons/
   MythicWeapons.java       — @Mod, rejestracja
+  ModBlocks.java           — ołtarze (bloki + bloki-przedmioty) i ich ofiary
+  AltarRitual.java         — rytuał na ołtarzu (sprawdzenie/zabranie ofiary, efekty, broń)
+  block/AltarBlock.java    — blok ołtarza: kształt, PPM, cząsteczki, opis
   Fx.java                  — efekty cząsteczkowe (serwer) + harmonogram efektów na kilka ticków
   ModItems.java            — przedmioty + zakładka kreatywna
   Power.java               — Moc gracza (serwer), wysyłanie do klienta
@@ -66,10 +87,11 @@ src/main/java/com/mythicweapons/
   client/ClientPower, PowerHud, WeaponScreen
 src/main/resources/
   assets/mythicweapons/models/item/*.json, textures/item/<broń>.png, textures/gui/<broń>.png, lang/pl_pl.json, en_us.json
-  data/mythicweapons/recipes/*.json
+  assets/mythicweapons/blockstates/, models/block/, textures/block/ — ołtarze (z tools/gen-altars.mjs)
 blockbench/*.bbmodel       — projekty modeli do edycji w Blockbench (tekstura wbudowana)
 preview/*.png              — podgląd modeli (all.png) i teł ekranów (gui.png) z generatorów
 tools/gen-models.mjs       — generator modeli (prostopadłościany w kodzie → .bbmodel + .json + tekstura + podgląd)
+tools/gen-altars.mjs       — generator ołtarzy (model, tekstury, blockstate, podgląd)
 tools/gen-gui.mjs          — generator teł ekranu broni (ramki i ozdoby pixel-art per broń)
 tools/png.mjs              — wspólny zapis PNG
 ```
@@ -122,6 +144,5 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
 ## Pomysły na później
 
 - Prawdziwy rzucany pocisk dla włóczni (encja + renderer) zamiast „rzutu” promieniem z cząsteczkami
-- Rytuały zdobywania broni zamiast craftingu (ołtarz, składniki, efekt jak w filmie)
 - Moc zachowywana po śmierci (`PlayerEvent.Clone`) — teraz po śmierci wraca do 5
 - Więcej broni; config z liczbami (obrażenia, koszty, zasięgi)

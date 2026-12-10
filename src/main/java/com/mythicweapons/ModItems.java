@@ -33,6 +33,7 @@ public final class ModItems {
                 out.accept(CRIMSON_CLEAVER.get());
                 out.accept(VOID_EDGE.get());
                 out.accept(STORM_HAMMER.get());
+                for (var altar : ModBlocks.ALTAR_ITEMS) out.accept(altar.get());
             })
             .build());
 

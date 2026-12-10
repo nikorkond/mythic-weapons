@@ -30,6 +30,10 @@ const RAMP = {
   cyan: ['#0f4249', '#218e95', '#3fd6d2', '#aefcf1'],
   steel: ['#191d26', '#2f3644', '#4a5466', '#6d798e', '#98a4b8', '#d3dbe8'],
   storm: ['#6b4c06', '#b9860f', '#eab92a', '#fff07a'],
+  // storm hammer: same stone, copper and patina as the Storm Altar
+  slate: ['#16191f', '#1d2129', '#2b303b', '#3b4250', '#4e5666', '#646d7e'],
+  copper: ['#3e2216', '#5a3220', '#7a4428', '#955634', '#ad6a42', '#c07f55', '#d9a074'],
+  patina: ['#163832', '#1f4a43', '#2b5e55', '#3a7468', '#4c8a7c', '#62a090', '#8fd0bd'],
 };
 // palette names used by the shapes below -> material + base step in its ramp
 const MAT = {
@@ -37,6 +41,7 @@ const MAT = {
   red_dark: ['leather', 2], red: ['red', 3], red_light: ['red', 4], gold: ['gold', 2],
   void_dark: ['void', 1], void: ['void', 3], void_light: ['void', 4], cyan: ['cyan', 2],
   steel_dark: ['steel', 1], steel: ['steel', 3], steel_light: ['steel', 4], storm: ['storm', 2],
+  slate_dark: ['slate', 1], slate: ['slate', 3], copper: ['copper', 3], copper_dark: ['copper', 2], patina: ['patina', 4],
 };
 
 // ---------- weapons: cuboids in model space (y up, built vertically) ----------
@@ -80,17 +85,17 @@ const W = {
     c('tip', 'void', [7.5, 21, 7.75], [8.5, 23, 8.25]),
   ],
   storm_hammer: [
-    c('pommel', 'steel_dark', [7.25, -9, 7.25], [8.75, -8, 8.75]),
+    c('pommel', 'slate', [7.25, -9, 7.25], [8.75, -8, 8.75]),
     c('handle', 'wood_dark', [7.5, -8, 7.5], [8.5, 12, 8.5]),
-    c('wrap_1', 'storm', [7.25, -5, 7.25], [8.75, -4, 8.75]),
-    c('wrap_2', 'storm', [7.25, -1, 7.25], [8.75, 0, 8.75]),
-    c('head', 'steel', [3, 12, 5], [13, 18, 11]),
-    c('cap_left', 'steel_dark', [2.5, 12.5, 5.5], [3, 17.5, 10.5]),
-    c('cap_right', 'steel_dark', [13, 12.5, 5.5], [13.5, 17.5, 10.5]),
-    c('band', 'steel_light', [3, 14.5, 4.9], [13, 15.5, 11.1]),
-    c('rune_front', 'storm', [7, 13, 4.8], [9, 17, 4.9]),
-    c('rune_back', 'storm', [7, 13, 11.1], [9, 17, 11.2]),
-    c('top', 'steel_dark', [7, 18, 7], [9, 19, 9]),
+    c('wrap_1', 'copper', [7.25, -5, 7.25], [8.75, -4, 8.75]),
+    c('wrap_2', 'copper', [7.25, -1, 7.25], [8.75, 0, 8.75]),
+    c('head', 'copper', [3, 12, 5], [13, 18, 11]),
+    c('cap_left', 'slate', [2.5, 12.5, 5.5], [3, 17.5, 10.5]),
+    c('cap_right', 'slate', [13, 12.5, 5.5], [13.5, 17.5, 10.5]),
+    c('band', 'slate', [2.9, 14.5, 4.9], [13.1, 15.5, 11.1]),
+    c('rune_front', 'patina', [7, 13, 4.8], [9, 17, 4.9]),
+    c('rune_back', 'patina', [7, 13, 11.1], [9, 17, 11.2]),
+    c('top', 'slate', [7, 18, 7], [9, 19, 9]),
   ],
 };
 
@@ -99,7 +104,7 @@ const DISPLAY = {
   thirdperson_lefthand: { rotation: [0, 90, 0], translation: [0, 4, 0.5], scale: [0.85, 0.85, 0.85] },
   firstperson_righthand: { rotation: [0, -90, 25], translation: [1.13, 3.2, 1.13], scale: [0.68, 0.68, 0.68] },
   firstperson_lefthand: { rotation: [0, 90, -25], translation: [1.13, 3.2, 1.13], scale: [0.68, 0.68, 0.68] },
-  ground: { rotation: [0, 0, 0], translation: [0, 2, 0], scale: [0.4, 0.4, 0.4] },
+  ground: { rotation: [0, 0, 0], translation: [0, 12, 0], scale: [0.85, 0.85, 0.85] }, // same size as in hand, lifted so it doesn't sink into the floor
   gui: { rotation: [0, 0, -45], translation: [-1, -1, 0], scale: [0.48, 0.48, 0.48] },
   fixed: { rotation: [0, 0, -45], translation: [0, 0, 0], scale: [0.6, 0.6, 0.6] },
 };
@@ -169,6 +174,12 @@ function shade(part, g, i, j, w, h) {
   if (mat === 'void' && hash(q[0], q[1], q[2], 3) > 0.955) return hex(RAMP.cyan[3]); // sparks
   if (mat === 'steel' && w >= 6 && h >= 6 && (i + j) % 7 === 0 && hash(q[0], q[1], q[2], 5) > 0.7) step += 1; // scratches
   if (mat === 'leather' && Math.abs(along % 3) === 0) step -= 1; // wrap
+  if (mat === 'slate') { // dressed stone: faint chisel blocks like the altar
+    if (w >= 6 && h >= 6 && (i % 5 === 4 || j % 4 === 3)) step -= 1;
+    else if (hash(q[0], q[1], q[2], 9) > 0.85) step += 1;
+  }
+  if (mat === 'copper' && w >= 8 && h >= 8 && (j % 4 === 3 || (i + (Math.floor(j / 4) % 2) * 3) % 6 === 5)) step -= 1; // block joints
+  if (mat === 'patina' && w >= 3 && h >= 3 && (i + j) % 3 === 0) step += 1; // glowing rune
   if (mat === 'storm' || mat === 'cyan' || mat === 'gold') {
     if (w >= 3 && h >= 3 && i > 0 && j > 0 && i < w - 1 && j < h - 1 && (i + j) % 4 === 1) step += 1; // glint
   }

@@ -11,6 +11,8 @@ public final class MythicWeapons {
 
     public MythicWeapons(FMLJavaModLoadingContext context) {
         IEventBus modBus = context.getModEventBus();
+        ModBlocks.BLOCKS.register(modBus);
+        ModBlocks.BLOCK_ENTITIES.register(modBus); // also adds the altars' block items to ModItems.ITEMS
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
         ModNetwork.register();

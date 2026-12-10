@@ -1,1 +1,0 @@
-{"type":"minecraft:crafting_shaped","category":"equipment","pattern":["  C"," D ","O  "],"key":{"C":{"item":"minecraft:echo_shard"},"D":{"item":"minecraft:diamond_sword"},"O":{"item":"minecraft:crying_obsidian"}},"result":{"item":"mythicweapons:void_edge"}}

@@ -81,5 +81,16 @@
   "gui.mythicweapons.victims": "Pokonani (%s):",
   "gui.mythicweapons.victims.none": "jeszcze nikt",
   "gui.mythicweapons.players": "gracze: %s",
-  "gui.mythicweapons.status.max": "Najwyższy poziom"
+  "gui.mythicweapons.status.max": "Najwyższy poziom",
+  "block.mythicweapons.rootspear_altar": "Ołtarz Korzeni",
+  "block.mythicweapons.crimson_cleaver_altar": "Ołtarz Karmazynu",
+  "block.mythicweapons.void_edge_altar": "Ołtarz Pustki",
+  "block.mythicweapons.storm_hammer_altar": "Ołtarz Burzy",
+  "tooltip.mythicweapons.altar.creates": "Tworzy: %s",
+  "tooltip.mythicweapons.altar.offering": "Ofiara:",
+  "tooltip.mythicweapons.altar.use": "PPM z ofiarą w ekwipunku rozpoczyna rytuał",
+  "tooltip.mythicweapons.altar.once": "Jednorazowy: rozpada się po rytuale",
+  "message.mythicweapons.altar.missing": "Ołtarz żąda ofiary: %s",
+  "message.mythicweapons.altar.busy": "Rytuał już trwa…",
+  "message.mythicweapons.altar.done": "Z ołtarza powstaje %s!"
 }

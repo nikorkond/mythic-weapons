@@ -81,5 +81,16 @@
   "gui.mythicweapons.victims": "Defeated (%s):",
   "gui.mythicweapons.victims.none": "nobody yet",
   "gui.mythicweapons.players": "players: %s",
-  "gui.mythicweapons.status.max": "Highest tier"
+  "gui.mythicweapons.status.max": "Highest tier",
+  "block.mythicweapons.rootspear_altar": "Root Altar",
+  "block.mythicweapons.crimson_cleaver_altar": "Crimson Altar",
+  "block.mythicweapons.void_edge_altar": "Void Altar",
+  "block.mythicweapons.storm_hammer_altar": "Storm Altar",
+  "tooltip.mythicweapons.altar.creates": "Creates: %s",
+  "tooltip.mythicweapons.altar.offering": "Offering:",
+  "tooltip.mythicweapons.altar.use": "Right click with the offering in your inventory to start the ritual",
+  "tooltip.mythicweapons.altar.once": "Single use: crumbles after the ritual",
+  "message.mythicweapons.altar.missing": "The altar demands an offering: %s",
+  "message.mythicweapons.altar.busy": "The ritual is already under way…",
+  "message.mythicweapons.altar.done": "%s rises from the altar!"
 }

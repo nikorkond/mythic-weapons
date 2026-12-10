@@ -48,16 +48,28 @@ Each tier makes the abilities stronger. The values are listed as tier I / II / I
 
 ![Weapon screen backgrounds](preview/gui.png)
 
-## Crafting (temporary)
+## Altars
 
-Every recipe is shaped on a crafting table. Later versions will replace them with a ritual.
+Weapons are not crafted on a crafting table. Each weapon has its own **altar**. Right click the altar with its offering in your inventory, and a five-second ritual creates the weapon: colours spiral into the altar, then a harmless lightning bolt strikes and the weapon is left floating one block above the ground. A sign above the altar lists the offering, each item with its icon, name and a counter: green when you have enough, red when you don't. In creative mode the ritual is free. Each altar works **once**: it crumbles when the weapon appears.
 
-- **Rootspear:** a diagonal line. Put a block of emerald in the top right, a moss block in the center and a stick in the bottom left.
-- **Crimson Cleaver:** a diagonal line. Put a block of redstone in the top right, a netherite ingot in the center and a blaze rod in the bottom left.
-- **Void Edge:** a diagonal line. Put an echo shard in the top right, a diamond sword in the center and crying obsidian in the bottom left.
-- **Storm Hammer:** the top row is iron block, lightning rod, iron block. Below that, put a stick in the center and another stick under it.
+![Altars](preview/altars.png)
 
-All four weapons are also in the **Mythic Weapons** creative tab. The game text is available in English and Polish.
+| Altar | Creates | Offering |
+|---|---|---|
+| Root Altar | Rootspear | 32 blocks of emerald, 1 sniffer egg, 5 wild armor trims, 3 netherite ingots, 2 sticks, 64 moss blocks |
+| Crimson Altar | Crimson Cleaver | 16 blaze rods, 32 nether wart, 32 blocks of gold, 3 netherite ingots, 3 netherite scrap, 1 nether star |
+| Void Altar | Void Edge | 8 ender chests, 16 ender pearls, 1 netherite sword, 16 echo shards, 2 netherite ingots, 64 amethyst shards |
+| Storm Altar | Storm Hammer | 32 blocks of iron, 64 blocks of copper, 16 lightning rods, 2 sticks, 3 netherite ingots, 16 blocks of redstone |
+
+Altars cannot be mined in survival. They are meant to be placed in a structure by a map maker or an admin.
+
+The mod includes a shrine with the Root Altar. It never generates in the world. Place it with a command (it is 43 × 38 × 48 blocks):
+
+```
+/place template mythicweapons:rootspear_shrine ~ ~ ~
+```
+
+All four weapons and their altars are in the **Mythic Weapons** creative tab. The game text is available in English and Polish.
 
 ## Development
 
