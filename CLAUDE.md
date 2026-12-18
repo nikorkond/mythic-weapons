@@ -34,11 +34,9 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
   (rzut 6/5/4, doskok 5/4/3, krwawe cięcie 8/7/6, krok w pustkę 6/5/4, wstrząs 8/7/6, piorun 20/16/12).
   Czas gotowości (game time) w `getPersistentData()` (`mythicweapons.cooldowns`), kopiowany przy śmierci (`PlayerEvent.Clone`);
   do klienta `CooldownSyncPacket` → `client/ClientCooldowns`; na slocie `client/CooldownDecorator`
-  (PPM — biała zasłona jak vanilla, Shift+PPM — pasek u góry slotu), dźwięk gotowości, czas w ekranie V i opisie.
+  (PPM — biała zasłona jak vanilla, Shift+PPM — pasek u góry slotu), dźwięk gotowości, czas w opisie.
 - Zabójstwa: NBT broni `UniqueKills` (lista typów mobów / `player:<uuid>`), poziom: NBT `MythicTier` (1–3).
 - Ulepszenie: Shift+PPM na kowadle: ≥10 unikalnych → II, ≥25 → III (`killsForTier`), połysk enchantu od II.
-- Ekran broni (`client/WeaponScreen`, klawisz V): tło per broń z `tools/gen-gui.mjs` (`textures/gui/<broń>.png`,
-  panel 300×212 w teksturze 512×256 — stałe układu muszą się zgadzać w obu plikach).
 - Opis przedmiotu: kolory per broń (`item/WeaponTheme`), tło/ramka przez `RenderTooltipEvent.Color`,
   ukryte linie atrybutów vanilla (`getDefaultTooltipHideFlags`). Kolory poziomów: I = kolor broni, II złoty, III pomarańczowy.
 - Efekty wizualne: `Fx.java` (cząsteczki z serwera, widzą wszyscy + mini-harmonogram `Fx.later` dla efektów
@@ -64,8 +62,14 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
 - Struktura z ołtarzami: użytkownik zbuduje sam i zapisze blokiem struktury jako `mythicweapons:<nazwa>`;
   plik .nbt → `data/mythicweapons/structures/`; stawiana tylko komendą `/place template mythicweapons:<nazwa> ~ ~ ~`
   (bez generowania w świecie — decyzja użytkownika 2026-12-10).
-  Osobna struktura na każdą broń, `<broń>_shrine.nbt`. Jest już `rootspear_shrine` (43×38×48, z Ołtarzem Korzeni,
-  2026-12-10); pozostałe trzy użytkownik dopiero zbuduje.
+  Budowle powyżej 48 bloków: `/mythicweapons save <od> <do> <nazwa> [encje]` (`StructureCommand`, op, do 512 na bok) —
+  zapisuje do `generated/` świata i, w grze deweloperskiej, od razu do `src/main/resources/data/mythicweapons/structures/` (2026-12-11).
+  Osobna struktura na każdą broń, `<broń>_shrine.nbt`. Są już `rootspear_shrine` (43×38×48, z Ołtarzem Korzeni,
+  2026-12-10) i `crimson_cleaver_shrine` (19×57×19, z Ołtarzem Karmazynu, zapisana komendą 2026-12-11)
+  i `void_edge_shrine` (9×9×9, obsydian, z Ołtarzem Pustki, 2026-12-12) i `storm_hammer_shrine` (63×37×63, 2026-12-18:
+  zbudowana w 26.3 Fabric, przerobiona `node tools/structure-26-to-1201.mjs <in> <out>` — **bez ołtarza**, do dostawienia w grze i ponownego zapisu).
+  Format struktur 26.x: paleta `id`/`properties` zamiast `Name`/`Properties`, inne dane bloków-encji, nowe bloki (miedziane klapy, żarówki, `iron_chain`);
+  konwerter zamienia bloki na odpowiedniki 1.20.1 i zostawia z bloków-encji samo `id` (puste skrzynie, gładkie sztandary, tabliczki bez tekstu).
 
 ## Struktura
 
@@ -73,6 +77,7 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
 src/main/java/com/mythicweapons/
   MythicWeapons.java       — @Mod, rejestracja
   ModBlocks.java           — ołtarze (bloki + bloki-przedmioty) i ich ofiary
+  StructureCommand.java    — /mythicweapons save: zapis struktury dowolnej wielkości
   AltarRitual.java         — rytuał na ołtarzu (sprawdzenie/zabranie ofiary, efekty, broń)
   block/AltarBlock.java    — blok ołtarza: kształt, PPM, cząsteczki, opis
   Fx.java                  — efekty cząsteczkowe (serwer) + harmonogram efektów na kilka ticków
@@ -83,17 +88,17 @@ src/main/java/com/mythicweapons/
   item/WeaponTheme.java    — kolory interfejsu każdej broni (wspólne dla klienta i opisu przedmiotu)
   item/MythicTier.java, RootspearItem, CrimsonCleaverItem, VoidEdgeItem, StormHammerItem
   network/ModNetwork, PowerSyncPacket — kanał sieciowy (tylko serwer → klient)
-  client/ClientEvents.java — klawisz V, nakładka paska Mocy, ukrycie paska XP, kolory tooltipa
-  client/ClientPower, PowerHud, WeaponScreen
+  client/ClientEvents.java — nakładka paska Mocy, ukrycie paska XP, kolory tooltipa
+  client/ClientPower, PowerHud
 src/main/resources/
-  assets/mythicweapons/models/item/*.json, textures/item/<broń>.png, textures/gui/<broń>.png, lang/pl_pl.json, en_us.json
+  assets/mythicweapons/models/item/*.json, textures/item/<broń>.png, lang/pl_pl.json, en_us.json
   assets/mythicweapons/blockstates/, models/block/, textures/block/ — ołtarze (z tools/gen-altars.mjs)
 blockbench/*.bbmodel       — projekty modeli do edycji w Blockbench (tekstura wbudowana)
-preview/*.png              — podgląd modeli (all.png) i teł ekranów (gui.png) z generatorów
+preview/*.png              — podgląd modeli (all.png) i ołtarzy (altars.png) z generatorów
 tools/gen-models.mjs       — generator modeli (prostopadłościany w kodzie → .bbmodel + .json + tekstura + podgląd)
 tools/gen-altars.mjs       — generator ołtarzy (model, tekstury, blockstate, podgląd)
-tools/gen-gui.mjs          — generator teł ekranu broni (ramki i ozdoby pixel-art per broń)
 tools/png.mjs              — wspólny zapis PNG
+tools/structure-26-to-1201.mjs — przeróbka struktury .nbt z Minecrafta 26.x na 1.20.1
 ```
 
 ## Modele 3D
@@ -119,6 +124,12 @@ tylko eksportować z Blockbench (File → Export → Java Block/Item) do `assets
 https://github.com/nikorkond/mythic-weapons (publiczne, gałąź `main`, `gh` zalogowany jako nikorkond).
 Poprzedni mod użytkownika: https://github.com/Serrakon/minecraft-mod (inne konto).
 
+Gałąź `fabric-26.3` (osierocona, osobny projekt; worktree w `c:\gamesprojects\mythic-weapons-fabric`, 2026-12-18):
+mod na Fabric 26.3 z **samą komendą** `/mythicweapons save` (życzenie użytkownika — świat gra w 26.3 w Modrinth, profil „Fabric 26.3 (1)”).
+Java 25 (`C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot`), Loom 1.19-SNAPSHOT (1.20.x wymaga Gradle 9.9),
+26.3 jest nieobfuskowane (nazwy Mojang, `Identifier` zamiast `ResourceLocation`, `Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)`),
+struktury w `generated/<ns>/structure/` (bez „s”).
+
 ## Środowisko (Windows)
 
 Pełna lista wersji i narzędzi — [WYMAGANIA.md](WYMAGANIA.md).
@@ -142,7 +153,7 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
 - [x] Pierwsza kompilacja (2026-12-08): `gradlew build` przechodzi bez zmian w kodzie (tylko uwaga o deprecated API),
       `runClient` ładuje grę do menu bez błędów modeli/tekstur moda
 - [x] Test w grze przez użytkownika (2026-12-08): „wszystko działa super”
-- [x] Ekran statystyk każdej broni (V), pasek Mocy w miejscu XP, stylizowane opisy, 3 poziomy (2026-12-08)
+- [x] Pasek Mocy w miejscu XP, stylizowane opisy, 3 poziomy (2026-12-08; ekran broni pod V usunięty 2026-12-11)
 - [x] Efekty wizualne: umiejętności, trafienia, zabójstwa, ulepszenie, aura w ręce po 3 s bezruchu (2026-12-09)
 - [ ] Poprawić pozycje w ręce (`display` w modelach) w Blockbench → zakładka Display
 - [x] Pikselowe tekstury modeli 3D, każda broń własna (2026-12-08)

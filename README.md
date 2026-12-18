@@ -42,11 +42,8 @@ Each tier makes the abilities stronger. The values are listed as tier I / II / I
 - **Cooldowns:** every ability also has its own cooldown, shorter at higher tiers: Throw 6/5/4 s, Lunge 5/4/3 s, Crimson Slash 8/7/6 s, Void Step 6/5/4 s, Tremor 8/7/6 s, Thunder 20/16/12 s. The weapon's hotbar slot shows the right-click cooldown as a white sweep and the sneak ability's cooldown as a thin coloured bar along the top. A soft chime plays when an ability is ready. Cooldowns carry over relogging and death.
 - **Unique kills:** each mob type counts once, and each player counts once.
 - **Upgrade:** hold the weapon and Sneak + Right Click an anvil. You need 10 unique kills for tier II and 25 for tier III. Upgraded weapons get the enchantment glint.
-- **Weapon screen:** press **V** while holding a mythic weapon. The screen shows the weapon, its stats with the next tier's values, Power, progress to the next tier, abilities and the mobs it has defeated. Each weapon has its own frame. You can change the key in Controls.
 - **Tooltip:** each weapon's tooltip uses its own colours and shows its stats, abilities and progress to the next tier.
 - **Visual effects:** every ability has its own particle effects, such as a leaf helix for the thrown spear, a crescent that sweeps around the Crimson Slash, a collapsing rift for Void Step, a shockwave of ground debris for Tremor and a charged ring under each lightning bolt. Hits, kills and upgrades have effects in the weapon's colours. When you stand still for 3 seconds, particles start to come off the held weapon (more with each tier). At tier III, two motes also circle around you. The server sends these particles, so other players see them too.
-
-![Weapon screen backgrounds](preview/gui.png)
 
 ## Altars
 
@@ -63,11 +60,16 @@ Weapons are not crafted on a crafting table. Each weapon has its own **altar**. 
 
 Altars cannot be mined in survival. They are meant to be placed in a structure by a map maker or an admin.
 
-The mod includes a shrine with the Root Altar. It never generates in the world. Place it with a command (it is 43 × 38 × 48 blocks):
+The mod includes shrines with altars. They never generate in the world. Place them with a command:
 
-```
-/place template mythicweapons:rootspear_shrine ~ ~ ~
-```
+| Shrine | Altar | Size (blocks) | Command |
+|---|---|---|---|
+| Root shrine | Root Altar | 43 × 38 × 48 | `/place template mythicweapons:rootspear_shrine ~ ~ ~` |
+| Crimson shrine | Crimson Altar | 19 × 57 × 19 | `/place template mythicweapons:crimson_cleaver_shrine ~ ~ ~` |
+| Void shrine | Void Altar | 9 × 9 × 9 | `/place template mythicweapons:void_edge_shrine ~ ~ ~` |
+| Storm shrine | — (place the Storm Altar yourself) | 63 × 37 × 63 | `/place template mythicweapons:storm_hammer_shrine ~ ~ ~` |
+
+Operators can save their own builds of any size (up to 512 blocks per side) with `/mythicweapons save <from> <to> <name>`. The structure block stops at 48. Add `true` at the end to save entities too.
 
 All four weapons and their altars are in the **Mythic Weapons** creative tab. The game text is available in English and Polish.
 
@@ -81,7 +83,7 @@ $env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot'
 .\gradlew.bat runClient    # start the game with the mod
 ```
 
-The 3D models come from `tools/gen-models.mjs` (`node tools/gen-models.mjs .`). The script writes the item models, a pixel-art texture for each weapon, the Blockbench projects in `blockbench/` and the images in `preview/`. Running it again overwrites any changes made by hand in Blockbench. The backgrounds of the weapon screens come from `tools/gen-gui.mjs` (`node tools/gen-gui.mjs .`).
+The 3D models come from `tools/gen-models.mjs` (`node tools/gen-models.mjs .`). The script writes the item models, a pixel-art texture for each weapon, the Blockbench projects in `blockbench/` and the images in `preview/`. Running it again overwrites any changes made by hand in Blockbench.
 
 To test a tier without collecting kills: `/give @s mythicweapons:storm_hammer{MythicTier:3}`. More details are in [CLAUDE.md](CLAUDE.md).
 

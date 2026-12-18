@@ -322,8 +322,6 @@ public abstract class MythicWeaponItem extends SwordItem {
                 tip.add(Component.translatable("tooltip.mythicweapons.upgrade_ready").withStyle(ChatFormatting.GREEN));
             }
         }
-        tip.add(Component.translatable("tooltip.mythicweapons.details",
-                Component.keybind("key.mythicweapons.weapon_info")).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private static Component value(String text) {
