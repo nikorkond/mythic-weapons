@@ -66,7 +66,7 @@ The mod includes shrines with altars. They never generate in the world. Place th
 |---|---|---|---|
 | Root shrine | Root Altar | 43 × 38 × 48 | `/place template mythicweapons:rootspear_shrine ~ ~ ~` |
 | Crimson shrine | Crimson Altar | 19 × 57 × 19 | `/place template mythicweapons:crimson_cleaver_shrine ~ ~ ~` |
-| Void shrine | Void Altar | 9 × 9 × 9 | `/place template mythicweapons:void_edge_shrine ~ ~ ~` |
+| Void shrine | Void Altar | 37 × 22 × 37 | `/place template mythicweapons:void_edge_shrine ~ ~ ~` |
 | Storm shrine | — (place the Storm Altar yourself) | 63 × 37 × 63 | `/place template mythicweapons:storm_hammer_shrine ~ ~ ~` |
 
 Operators can save their own builds of any size (up to 512 blocks per side) with `/mythicweapons save <from> <to> <name>`. The structure block stops at 48. Add `true` at the end to save entities too.

@@ -66,7 +66,7 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
   zapisuje do `generated/` świata i, w grze deweloperskiej, od razu do `src/main/resources/data/mythicweapons/structures/` (2026-12-11).
   Osobna struktura na każdą broń, `<broń>_shrine.nbt`. Są już `rootspear_shrine` (43×38×48, z Ołtarzem Korzeni,
   2026-12-10) i `crimson_cleaver_shrine` (19×57×19, z Ołtarzem Karmazynu, zapisana komendą 2026-12-11)
-  i `void_edge_shrine` (9×9×9, obsydian, z Ołtarzem Pustki, 2026-12-12) i `storm_hammer_shrine` (63×37×63, 2026-12-18:
+  i `void_edge_shrine` (37×22×37, obsydian i ametysty, z Ołtarzem Pustki; nowa wersja 2026-12-19 z profilu Modrinth „NeoForge 1.21.1” = Forge 1.20.1, zastąpiła 9×9×9) i `storm_hammer_shrine` (63×37×63, 2026-12-18:
   zbudowana w 26.3 Fabric, przerobiona `node tools/structure-26-to-1201.mjs <in> <out>` — **bez ołtarza**, do dostawienia w grze i ponownego zapisu).
   Format struktur 26.x: paleta `id`/`properties` zamiast `Name`/`Properties`, inne dane bloków-encji, nowe bloki (miedziane klapy, żarówki, `iron_chain`);
   konwerter zamienia bloki na odpowiedniki 1.20.1 i zostawia z bloków-encji samo `id` (puste skrzynie, gładkie sztandary, tabliczki bez tekstu).
