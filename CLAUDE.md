@@ -43,6 +43,12 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
   na kilka ticków: shockwave, risingSpiral). Haki w `MythicWeaponItem`: `heldEffect`, `hitEffect`, `killEffect`,
   `upgradeEffect`; umiejętności mają własne efekty w klasach broni. Efekty wokół gracza (w ręce, aura III)
   tylko po 3 s stania w miejscu (`ModEvents.standingStill`) — życzenie użytkownika 2026-12-09.
+- Ochrona broni (życzenie użytkownika 2026-12-22): **nie da się zaklinać** (stół, kowadło z książką, /enchant —
+  `isEnchantable`/`canApplyAtEnchantingTable`/`isBookEnchantable` w `MythicWeaponItem`), **niezniszczalna**
+  (bez wytrzymałości `isDamageable`=false; wyrzucona nie ginie od kaktusa, ognia, lawy, wybuchu, piorunu — `canBeHurtBy`;
+  nie znika po 5 min; z pustki wraca do rzucającego / ostatniego miejsca na ziemi / powierzchni / spawnu — `onEntityItemUpdate`),
+  **nie wchodzi do skrzyni Endu**, także w shulkerze/worku (`EnderChestGuard`: podmiana slotów, serwer + klient w `ClientEvents`).
+  /kill i /clear nadal działają.
 - Test poziomu bez zabijania: `/give @s mythicweapons:storm_hammer{MythicTier:3}`.
 - Ulepszenie bez zabijania: `/give @s mythicweapons:rootspear{UniqueKills:["a","b","c","d","e","f","g","h","i","j"]}`.
 - Zdobywanie: **ołtarze** (bez craftingu, przepisy usunięte 2026-12-10). Osobny blok na każdą broń

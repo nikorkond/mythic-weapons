@@ -24,7 +24,12 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -176,6 +181,85 @@ public abstract class MythicWeaponItem extends SwordItem {
     @Override
     public boolean isFoil(ItemStack stack) {
         return getTier(stack) >= 2 || super.isFoil(stack);
+    }
+
+    // ---------- protection: no enchanting, no durability, the dropped item cannot be destroyed ----------
+
+    @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    public int getEnchantmentValue(ItemStack stack) {
+        return 0;
+    }
+
+    /** Also covers the anvil (item + item) and /enchant: Forge routes Enchantment#canEnchant here. */
+    @Override
+    public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+        return false;
+    }
+
+    @Override
+    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+        return false;
+    }
+
+    /** Never loses durability, so it never breaks. */
+    @Override
+    public boolean isDamageable(ItemStack stack) {
+        return false;
+    }
+
+    /** The dropped item ignores cactus, fire, lava, explosions, lightning and the like. */
+    @Override
+    public boolean canBeHurtBy(DamageSource source) {
+        return false;
+    }
+
+    /** Called before the dropped item's own tick: no despawning, and rescued from the void. */
+    @Override
+    public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
+        if (!(entity.level() instanceof ServerLevel level)) return false;
+        if (entity.getAge() != -32768) entity.setUnlimitedLifetime();
+        CompoundTag data = entity.getPersistentData();
+        if (entity.getY() < level.getMinBuildHeight() - 16) {
+            rescueFromVoid(level, entity, data);
+        } else if (entity.onGround()) {
+            data.putLong(TAG_SAFE_POS, entity.blockPosition().asLong());
+        }
+        return false;
+    }
+
+    private static final String TAG_SAFE_POS = "mythicweapons.safePos";
+
+    /** Back to the player who threw it, else where it last lay, else the ground above, else the world spawn. */
+    private static void rescueFromVoid(ServerLevel level, ItemEntity entity, CompoundTag data) {
+        Vec3 to = null;
+        if (entity.getOwner() instanceof Player p && p.level() == level && p.getY() >= level.getMinBuildHeight()) {
+            to = p.position();
+        }
+        if (to == null && data.contains(TAG_SAFE_POS)) {
+            to = Vec3.atBottomCenterOf(BlockPos.of(data.getLong(TAG_SAFE_POS)));
+        }
+        if (to == null) to = groundAt(level, entity.getBlockX(), entity.getBlockZ());
+        if (to == null) {
+            BlockPos spawn = level.getSharedSpawnPos();
+            to = groundAt(level, spawn.getX(), spawn.getZ());
+            if (to == null) to = new Vec3(0.5, 0.5, 0.5);
+        }
+        entity.setDeltaMovement(Vec3.ZERO);
+        entity.teleportTo(to.x, to.y + 0.25, to.z);
+        entity.fallDistance = 0;
+        level.playSound(null, to.x, to.y, to.z, SoundEvents.CHORUS_FRUIT_TELEPORT, SoundSource.NEUTRAL, 1f, 1f);
+        level.sendParticles(ParticleTypes.PORTAL, to.x, to.y + 0.5, to.z, 40, 0.3, 0.5, 0.3, 0.5);
+    }
+
+    @Nullable
+    private static Vec3 groundAt(ServerLevel level, int x, int z) {
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        return y > level.getMinBuildHeight() ? new Vec3(x + 0.5, y, z + 0.5) : null;
     }
 
     // ---------- abilities ----------

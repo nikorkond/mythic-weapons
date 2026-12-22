@@ -1,6 +1,10 @@
 package com.mythicweapons.client;
 
+import com.mythicweapons.EnderChestGuard;
 import com.mythicweapons.MythicWeapons;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraftforge.client.event.ScreenEvent;
 import com.mythicweapons.item.MythicWeaponItem;
 import com.mythicweapons.item.WeaponTheme;
 import net.minecraft.client.Minecraft;
@@ -73,6 +77,16 @@ public final class ClientEvents {
             event.setBackground(t.tooltipBg());
             event.setBorderStart(t.borderTop());
             event.setBorderEnd(t.borderBottom());
+        }
+
+        /** Same ender chest rule as the server (EnderChestGuard), so a refused weapon does not flicker into the slot. */
+        @SubscribeEvent
+        public static void onScreenInit(ScreenEvent.Init.Post event) {
+            if (event.getScreen() instanceof ContainerScreen screen
+                    && screen.getTitle().getContents() instanceof TranslatableContents title
+                    && title.getKey().equals("container.enderchest")) {
+                EnderChestGuard.protect(screen.getMenu());
+            }
         }
 
         private ForgeBus() {}
