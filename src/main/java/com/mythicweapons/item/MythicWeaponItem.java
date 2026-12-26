@@ -226,8 +226,9 @@ public abstract class MythicWeaponItem extends SwordItem {
         CompoundTag data = entity.getPersistentData();
         if (entity.getY() < level.getMinBuildHeight() - 16) {
             rescueFromVoid(level, entity, data);
-        } else if (entity.onGround()) {
-            data.putLong(TAG_SAFE_POS, entity.blockPosition().asLong());
+        } else {
+            com.mythicweapons.ContainerGuard.awayFromHopper(level, entity);
+            if (entity.onGround()) data.putLong(TAG_SAFE_POS, entity.blockPosition().asLong());
         }
         return false;
     }

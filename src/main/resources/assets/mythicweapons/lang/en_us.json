@@ -52,6 +52,7 @@
   "ability.mythicweapons.void_mark.t2": "A backstab marks the target for 6 s: Void Step finds it without looking (up to 24 blocks) and costs no Power.",
   "ability.mythicweapons.void_mark.t3": "A backstab marks the target for 8 s: Void Step finds it without looking (up to 32 blocks) and costs no Power.",
   "message.mythicweapons.no_room": "No room behind the target",
+  "message.mythicweapons.container_refused": "Mythic weapons can only be kept in a chest or barrel",
   "message.mythicweapons.void_marked": "%s marked you with the Void Mark (%s)",
   "ability.mythicweapons.tremor": "Tremor",
   "ability.mythicweapons.tremor.t1": "Slam the ground, knocking back enemies within 4 blocks.",

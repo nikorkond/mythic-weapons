@@ -52,6 +52,7 @@
   "ability.mythicweapons.void_mark.t2": "Cios w plecy oznacza cel na 6 s: Krok w pustkę trafia do niego bez patrzenia (do 24 bloków) i nie kosztuje Mocy.",
   "ability.mythicweapons.void_mark.t3": "Cios w plecy oznacza cel na 8 s: Krok w pustkę trafia do niego bez patrzenia (do 32 bloków) i nie kosztuje Mocy.",
   "message.mythicweapons.no_room": "Brak miejsca za celem",
+  "message.mythicweapons.container_refused": "Mityczną broń można trzymać tylko w skrzyni lub beczce",
   "message.mythicweapons.void_marked": "%s oznacza cię Znacznikiem Pustki (%s)",
   "ability.mythicweapons.tremor": "Wstrząs",
   "ability.mythicweapons.tremor.t1": "Uderzenie w ziemię odrzuca wrogów w promieniu 4 bloków.",

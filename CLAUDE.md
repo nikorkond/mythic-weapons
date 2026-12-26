@@ -50,6 +50,7 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
   (bez wytrzymałości `isDamageable`=false; wyrzucona nie ginie od kaktusa, ognia, lawy, wybuchu, piorunu — `canBeHurtBy`;
   nie znika po 5 min; z pustki wraca do rzucającego / ostatniego miejsca na ziemi / powierzchni / spawnu — `onEntityItemUpdate`),
   **nie wchodzi do skrzyni Endu**, także w shulkerze/worku (`EnderChestGuard`: podmiana slotów, serwer + klient w `ClientEvents`).
+  **Tylko skrzynie i beczki** (1.4.4, życzenie użytkownika 2026-12-26, „nawet z modów”): `ContainerGuard` — co tick otwarte menu inne niż skrzynia/beczka (oprócz stołów roboczych) oddaje broń graczowi; co 40 ticków bloki-encje i encje-pojemniki w promieniu 4 chunków od graczy wyrzucają broń obok bloku; podnoszenie z ziemi omija plecaki (`EntityItemPickupEvent` HIGHEST); broń nie leży na lejku (`awayFromHopper`). Wózek/łódka ze skrzynią też nie przyjmują.
   /kill i /clear nadal działają.
 - Test poziomu bez zabijania: `/give @s mythicweapons:storm_hammer{MythicTier:3}`.
 - Ulepszenie bez zabijania: `/give @s mythicweapons:rootspear{UniqueKills:["a","b","c","d","e","f","g","h","i","j"]}`.
