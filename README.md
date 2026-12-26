@@ -1,6 +1,6 @@
 # Mythic Weapons
 
-A Forge mod for Minecraft Java 1.20.1 that adds four mythic weapons. Each weapon has abilities that cost **Power**. It counts **unique kills** and can be upgraded on an anvil to **tier II** (10 unique kills) and **tier III** (25 unique kills).
+A Forge mod for Minecraft Java 1.20.1 that adds four mythic weapons. Each weapon has abilities that cost **Power**. It counts **unique kills** and can be upgraded on an anvil to **tier II** (25 unique kills) and **tier III** (50 unique kills).
 
 ![The four weapons](preview/all.png)
 
@@ -42,7 +42,7 @@ Each tier makes the abilities stronger. The values are listed as tier I / II / I
 - **Power:** 0 to 5. While you hold a mythic weapon, the Power bar takes the place of the experience bar, in the weapon's colours. It charges up: you regain 1 Power every 20 seconds and 1 for each kill.
 - **Cooldowns:** every ability also has its own cooldown, shorter at higher tiers: Throw 6/5/4 s, Lunge 5/4/3 s, Crimson Slash 8/7/6 s, Void Step 6/5/4 s, Tremor 8/7/6 s, Thunder 20/16/12 s. The weapon's hotbar slot shows the right-click cooldown as a white sweep and the sneak ability's cooldown as a thin coloured bar along the top. A soft chime plays when an ability is ready. Cooldowns carry over relogging and death.
 - **Unique kills:** each mob type counts once, and each player counts once.
-- **Upgrade:** hold the weapon and Sneak + Right Click an anvil. You need 10 unique kills for tier II and 25 for tier III. Upgraded weapons get the enchantment glint.
+- **Upgrade:** hold the weapon and Sneak + Right Click an anvil. You need 25 unique kills for tier II and 50 for tier III. Upgraded weapons get the enchantment glint.
 - **Protected:** mythic weapons cannot be enchanted and never lose durability. A dropped weapon is not destroyed by cactus, fire, lava, explosions or lightning, and it does not despawn. If it falls into the void, it comes back to the player who threw it or to solid ground. Mythic weapons can only be stored in chests and barrels: any other container, modded ones included (ender chest, shulker boxes, furnaces, hoppers, backpacks, minecarts...), gives the weapon back, and automation spits it out beside the block. A weapon picked up from the ground goes to your main inventory, never into a backpack.
 - **Tooltip:** each weapon's tooltip uses its own colours and shows its stats, abilities and progress to the next tier.
 - **Visual effects:** every ability has its own particle effects, such as a leaf helix for the thrown spear, a crescent that sweeps around the Crimson Slash, a collapsing rift for Void Step, a shockwave of ground debris for Tremor and a charged ring under each lightning bolt. Hits, kills and upgrades have effects in the weapon's colours. When you stand still for 3 seconds, particles start to come off the held weapon (more with each tier). At tier III, two motes also circle around you. The server sends these particles, so other players see them too.

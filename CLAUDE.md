@@ -1,7 +1,7 @@
 # Mythic Weapons — mod do Minecraft Forge 1.20.1
 
 Mod z „mitycznymi” broniami: każda ma umiejętności płacone **Mocą**, liczy **unikalne zabójstwa**
-i można ją **ulepszyć** na kowadle: poziom II po 10, poziom III po 25 unikalnych zabójstwach.
+i można ją **ulepszyć** na kowadle: poziom II po 25, poziom III po 50 unikalnych zabójstwach (od 1.4.5; wcześniej 10/25).
 
 ## Skąd pomysł (kontekst z czatu, 2026-12-08)
 
@@ -38,7 +38,7 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
   do klienta `CooldownSyncPacket` → `client/ClientCooldowns`; na slocie `client/CooldownDecorator`
   (PPM — biała zasłona jak vanilla, Shift+PPM — pasek u góry slotu), dźwięk gotowości, czas w opisie.
 - Zabójstwa: NBT broni `UniqueKills` (lista typów mobów / `player:<uuid>`), poziom: NBT `MythicTier` (1–3).
-- Ulepszenie: Shift+PPM na kowadle: ≥10 unikalnych → II, ≥25 → III (`killsForTier`), połysk enchantu od II.
+- Ulepszenie: Shift+PPM na kowadle: ≥25 unikalnych → II, ≥50 → III (`killsForTier`), połysk enchantu od II.
 - Opis przedmiotu: kolory per broń (`item/WeaponTheme`), tło/ramka przez `RenderTooltipEvent.Color`,
   ukryte linie atrybutów vanilla (`getDefaultTooltipHideFlags`). Kolory poziomów: I = kolor broni, II złoty, III pomarańczowy.
 - Efekty wizualne: `Fx.java` (cząsteczki z serwera, widzą wszyscy + mini-harmonogram `Fx.later` dla efektów
@@ -53,7 +53,7 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
   **Tylko skrzynie i beczki** (1.4.4, życzenie użytkownika 2026-12-26, „nawet z modów”): `ContainerGuard` — co tick otwarte menu inne niż skrzynia/beczka (oprócz stołów roboczych) oddaje broń graczowi; co 40 ticków bloki-encje i encje-pojemniki w promieniu 4 chunków od graczy wyrzucają broń obok bloku; podnoszenie z ziemi omija plecaki (`EntityItemPickupEvent` HIGHEST); broń nie leży na lejku (`awayFromHopper`). Wózek/łódka ze skrzynią też nie przyjmują.
   /kill i /clear nadal działają.
 - Test poziomu bez zabijania: `/give @s mythicweapons:storm_hammer{MythicTier:3}`.
-- Ulepszenie bez zabijania: `/give @s mythicweapons:rootspear{UniqueKills:["a","b","c","d","e","f","g","h","i","j"]}`.
+- Ulepszenie bez zabijania: `/give @s mythicweapons:rootspear{UniqueKills:["a","b","c","d","e","f","g","h","i","j"]}` (10 wpisów — od 1.4.5 trzeba 25 różnych na II).
 - Zdobywanie: **ołtarze** (bez craftingu, przepisy usunięte 2026-12-10). Osobny blok na każdą broń
   (`block/AltarBlock`, rejestracja i ofiary w `ModBlocks`): PPM z ofiarą w ekwipunku → rytuał 5 s (`AltarRitual`,
   efekty przez `Fx.later`, na koniec piorun tylko wizualny i broń wisi bez grawitacji 1 blok nad ziemią i nie znika); w kreatywnym za darmo;

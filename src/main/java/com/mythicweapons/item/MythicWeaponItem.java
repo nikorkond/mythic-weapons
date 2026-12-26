@@ -58,7 +58,7 @@ import net.minecraft.world.phys.Vec3;
 public abstract class MythicWeaponItem extends SwordItem {
     public static final int MAX_TIER = 3;
     /** Unique kills needed to upgrade to tier 2 and tier 3. */
-    private static final int[] KILLS_FOR_TIER = {0, 0, 10, 25};
+    private static final int[] KILLS_FOR_TIER = {0, 0, 25, 50};
     private static final String TAG_TIER = "MythicTier";
     private static final String TAG_KILLS = "UniqueKills";
     /**
