@@ -267,6 +267,11 @@ public abstract class MythicWeaponItem extends SwordItem {
     /** Runs an active ability on the server. Return false to refund its Power (e.g. no target). */
     protected abstract boolean activate(String key, ServerLevel level, ServerPlayer player, ItemStack stack, int tier);
 
+    /** Power this use of the ability costs right now; weapons may make it cheaper (e.g. a marked target). */
+    protected int powerCost(Ability ability, ServerPlayer player, int tier) {
+        return ability.cost();
+    }
+
     @Nullable
     private Ability findAbility(String type) {
         for (Ability a : abilities) if (a.type().equals(type)) return a;
@@ -290,13 +295,14 @@ public abstract class MythicWeaponItem extends SwordItem {
                     formatSeconds(left)).withStyle(ChatFormatting.RED), true);
             return InteractionResultHolder.fail(stack);
         }
-        if (!Power.tryConsume(sp, ability.cost())) {
+        int cost = powerCost(ability, sp, getTier(stack));
+        if (!Power.tryConsume(sp, cost)) {
             sp.displayClientMessage(Component.translatable("message.mythicweapons.no_power")
                     .withStyle(ChatFormatting.RED), true);
             return InteractionResultHolder.fail(stack);
         }
         if (!activate(ability.key(), (ServerLevel) level, sp, stack, getTier(stack))) {
-            Power.add(sp, ability.cost());
+            if (cost > 0) Power.add(sp, cost);
             return InteractionResultHolder.fail(stack);
         }
         AbilityCooldowns.start(sp, ability.key(), ability.cooldownTicks(getTier(stack)));

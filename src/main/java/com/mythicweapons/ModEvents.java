@@ -55,6 +55,7 @@ public final class ModEvents {
             event.setAmount(event.getAmount() * VoidEdgeItem.backstabMultiplier(tier));
             ((ServerLevel) player.level()).sendParticles(ParticleTypes.CRIT,
                     target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 12, 0.3, 0.3, 0.3, 0.2);
+            VoidEdgeItem.mark((ServerLevel) player.level(), player, target, tier);
         }
         if (held.getItem() instanceof CrimsonCleaverItem) {
             player.heal(event.getAmount() * CrimsonCleaverItem.lifeSteal(tier));

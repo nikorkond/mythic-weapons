@@ -12,7 +12,7 @@ You need **Minecraft Java 1.20.1** with **Forge 47.x** (made with 47.4.29). Down
 |---|---|---|---|---|---|---|
 | <img src="preview/rootspear.png" width="48"> | **Rootspear** | Throw (1 Power) | Lunge (1 Power) | Speed while held | 6 → 8 → 10 | 1.0 → 1.1 → 1.2 |
 | <img src="preview/crimson_cleaver.png" width="48"> | **Crimson Cleaver** | Crimson Slash (2 Power) | — | heals part of the damage dealt | 9 → 11 → 13 | 0.8 → 0.8 → 0.9 |
-| <img src="preview/void_edge.png" width="48"> | **Void Edge** | Void Step (1 Power) | — | extra damage from behind | 7 → 9 → 11 | 1.6 → 1.6 → 1.7 |
+| <img src="preview/void_edge.png" width="48"> | **Void Edge** | Void Step (1 Power) | — | extra damage from behind, Void Mark | 7 → 9 → 11 | 1.6 → 1.6 → 1.7 |
 | <img src="preview/storm_hammer.png" width="48"> | **Storm Hammer** | Tremor (1 Power) | Thunder (3 Power) | — | 10 → 12 → 14 | 0.7 → 0.7 → 0.8 |
 
 ## Abilities
@@ -31,6 +31,7 @@ Each tier makes the abilities stronger. The values are listed as tier I / II / I
 **Void Edge**
 - Void Step: teleport behind the target, up to 12 / 12 / 16 blocks away. From tier II you turn invisible (2 s, then 3 s at tier III). At tier III the target gets Weakness II.
 - Backstab: hits from behind deal +50% / +75% / +100% damage.
+- Void Mark: a backstab marks the target for 5 / 6 / 8 s (a violet ring over its head; a marked player gets a message). Void Step finds your marked target without looking at it (up to 24 / 24 / 32 blocks, even behind walls) and costs no Power; the step uses up the mark. Void Step never lands you inside a wall.
 
 **Storm Hammer**
 - Tremor: slam the ground and knock back enemies within 4 / 5 / 6 blocks. From tier II they are stunned (1 s, then 2 s at tier III).

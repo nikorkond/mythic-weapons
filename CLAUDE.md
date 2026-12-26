@@ -19,8 +19,10 @@ i można ją **ulepszyć** na kowadle: poziom II po 10, poziom III po 25 unikaln
 |---|---|---|---|---|---|---|
 | `rootspear` | Włócznia Korzeni | Rzut (1 Moc) | Doskok (1 Moc) | Szybkość II/II+skok/III+skok II | 6/8/10 | 1.0/1.1/1.2 |
 | `crimson_cleaver` | Karmazynowy Tasak | Krwawe cięcie (2 Moce) | — | leczenie 10/20/30% obrażeń | 9/11/13 | 0.8/0.8/0.9 |
-| `void_edge` | Ostrze Pustki | Krok w pustkę (1 Moc) | — | cios w plecy +50/75/100% | 7/9/11 | 1.6/1.6/1.7 |
+| `void_edge` | Ostrze Pustki | Krok w pustkę (1 Moc) | — | cios w plecy +50/75/100%; Znacznik Pustki | 7/9/11 | 1.6/1.6/1.7 |
 | `storm_hammer` | Młot Burzy | Wstrząs (1 Moc) | Piorun (3 Moce) | — | 10/12/14 | 0.7/0.7/0.8 |
+
+**Znacznik Pustki** (1.4.3, 2026-12-26): cios w plecy oznacza cel na 5/6/8 s (NBT encji `mythicweapons.voidMarkUntil/voidMarkBy`, pierścień `sigil` przez `Fx.later`, oznaczony gracz dostaje napis); Krok w pustkę idzie do najbliższego oznaczonego celu bez patrzenia (24/24/32 bloki), za 0 Mocy (`powerCost` w `MythicWeaponItem`), zużywa znacznik; lądowanie tylko w wolnym miejscu (`landingSpot`).
 
 Każdy poziom zmienia umiejętności (wartości: `pick(tier, I, II, III)` w klasach broni; opisy w `lang/*.json`,
 klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane przez użytkownika 2026-12-08.
