@@ -39,8 +39,25 @@ public final class EnderChestGuard {
         }
     }
 
-    /** The stack is a mythic weapon or a container item (shulker box, bundle) holding one. */
+    /** The stack is a mythic weapon or a container item (shulker box, bundle, backpack) holding one. */
     public static boolean holdsWeapon(ItemStack stack) {
+        return holdsWeaponNbt(stack) || handlerHoldsWeapon(stack, 0);
+    }
+
+    /** Backpacks and modded pouches keep their items behind an item handler, not in NBT. */
+    private static boolean handlerHoldsWeapon(ItemStack stack, int depth) {
+        if (depth > 3 || stack.isEmpty() || stack.getItem() instanceof MythicWeaponItem) return false;
+        return stack.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER).map(h -> {
+            for (int i = 0; i < h.getSlots(); i++) {
+                ItemStack in = h.getStackInSlot(i);
+                if (in.getItem() instanceof MythicWeaponItem || holdsWeaponNbt(in) || handlerHoldsWeapon(in, depth + 1)) return true;
+            }
+            return false;
+        }).orElse(false);
+    }
+
+    /** The stack is a mythic weapon, or holds one in its NBT (shulker box, bundle). */
+    public static boolean holdsWeaponNbt(ItemStack stack) {
         if (stack.getItem() instanceof MythicWeaponItem) return true;
         CompoundTag tag = stack.getTag();
         if (tag == null) return false;
@@ -53,7 +70,7 @@ public final class EnderChestGuard {
 
     private static boolean listHoldsWeapon(ListTag items) {
         for (int i = 0; i < items.size(); i++) {
-            if (holdsWeapon(ItemStack.of(items.getCompound(i)))) return true;
+            if (holdsWeaponNbt(ItemStack.of(items.getCompound(i)))) return true;
         }
         return false;
     }

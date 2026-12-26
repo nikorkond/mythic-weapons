@@ -1,6 +1,9 @@
 package com.mythicweapons;
 
+import com.mythicweapons.item.MythicWeaponItem;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -26,7 +29,10 @@ import net.minecraft.world.inventory.LoomMenu;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.StonecutterMenu;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
@@ -93,24 +99,77 @@ public final class ContainerGuard {
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
+        List<ItemStack> found = new ArrayList<>();
+        // container items the player carries: every tick, so a stuffed backpack can't be moved away in time
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) pullWeapons(inv.getItem(i), found, 0);
+        pullWeapons(player.containerMenu.getCarried(), found, 0);
+        // the ender chest's contents (also when it is not open), once a second
+        if (player.tickCount % 20 == 0) {
+            Container ender = player.getEnderChestInventory();
+            for (int i = 0; i < ender.getContainerSize(); i++) {
+                ItemStack in = ender.getItem(i);
+                if (directOrNbt(in)) { ender.setItem(i, ItemStack.EMPTY); found.add(in); }
+                else pullWeapons(in, found, 0);
+            }
+        }
+        // the open menu: weapons out of any storage that is not a chest/barrel, and out of container items anywhere
         AbstractContainerMenu menu = player.containerMenu;
-        if (menu == player.inventoryMenu || menuAllowed(menu)) return;
-        boolean moved = false;
-        for (Slot slot : menu.slots) {
-            if (isPlayerSlot(slot)) continue;
-            ItemStack in = slot.getItem();
-            if (in.isEmpty() || !EnderChestGuard.holdsWeapon(in)) continue;
-            ItemStack taken = slot.remove(in.getCount());
-            if (taken.isEmpty()) { taken = in.copy(); slot.set(ItemStack.EMPTY); }
-            slot.setChanged();
-            giveBack(player, taken);
-            moved = true;
+        if (menu != player.inventoryMenu) {
+            boolean storageOk = menuAllowed(menu);
+            for (Slot slot : menu.slots) {
+                if (isPlayerSlot(slot)) continue;
+                ItemStack in = slot.getItem();
+                if (in.isEmpty()) continue;
+                if (!storageOk && directOrNbt(in)) {
+                    ItemStack taken = slot.remove(in.getCount());
+                    if (taken.isEmpty()) { taken = in.copy(); slot.set(ItemStack.EMPTY); }
+                    slot.setChanged();
+                    found.add(taken);
+                } else if (pullWeapons(in, found, 0)) {
+                    slot.setChanged();
+                }
+            }
         }
-        if (moved) {
-            menu.broadcastChanges();
-            player.displayClientMessage(Component.translatable("message.mythicweapons.container_refused")
-                    .withStyle(ChatFormatting.RED), true);
-        }
+        if (found.isEmpty()) return;
+        for (ItemStack w : found) giveBack(player, w);
+        player.containerMenu.broadcastChanges();
+        player.displayClientMessage(Component.translatable("message.mythicweapons.container_refused")
+                .withStyle(ChatFormatting.RED), true);
+    }
+
+    // ---- container items (backpacks, pouches, shulker boxes...) ----
+
+    /** An item that holds other items: backpacks and modded pouches (item handler), bundles, shulker boxes. */
+    public static boolean isContainerItem(ItemStack stack) {
+        if (stack.isEmpty() || stack.getItem() instanceof MythicWeaponItem) return false;
+        if (stack.getItem() instanceof BundleItem) return true;
+        if (stack.getItem() instanceof BlockItem b && b.getBlock() instanceof ShulkerBoxBlock) return true;
+        return stack.getCapability(ForgeCapabilities.ITEM_HANDLER).isPresent();
+    }
+
+    /** A weapon itself, or an item holding one in its NBT (shulker box, bundle): it has to go as a whole. */
+    private static boolean directOrNbt(ItemStack stack) {
+        return !stack.isEmpty() && EnderChestGuard.holdsWeaponNbt(stack);
+    }
+
+    /** Takes weapons out of a container item (backpack, also backpacks inside it). True if anything was taken. */
+    private static boolean pullWeapons(ItemStack holder, List<ItemStack> out, int depth) {
+        if (depth > 3 || holder.isEmpty() || holder.getItem() instanceof MythicWeaponItem) return false;
+        boolean[] took = {false};
+        holder.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(h -> {
+            for (int i = 0; i < h.getSlots(); i++) {
+                ItemStack in = h.getStackInSlot(i);
+                if (in.isEmpty()) continue;
+                if (directOrNbt(in)) {
+                    ItemStack taken = h.extractItem(i, in.getCount(), false);
+                    if (!taken.isEmpty()) { out.add(taken); took[0] = true; }
+                } else if (pullWeapons(in, out, depth + 1)) {
+                    took[0] = true;
+                }
+            }
+        });
+        return took[0];
     }
 
     private static void giveBack(Player player, ItemStack stack) {
@@ -137,39 +196,52 @@ public final class ContainerGuard {
             double r = SCAN_CHUNKS * 16;
             for (Entity e : level.getEntities((Entity) null, new AABB(p.blockPosition()).inflate(r),
                     e -> e instanceof Container && !(e instanceof Player))) {
-                sweepContainer(level, (Container) e, e.blockPosition(), e);
+                sweepContainer(level, (Container) e, e.blockPosition(), false);
             }
         }
     }
 
     private static void sweep(ServerLevel level, BlockEntity be) {
-        if (be.isRemoved() || allowedStorage(be)) return;
+        if (be.isRemoved()) return;
+        boolean storageOk = allowedStorage(be);
         if (be instanceof Container c) {
-            sweepContainer(level, c, be.getBlockPos(), null);
+            sweepContainer(level, c, be.getBlockPos(), storageOk);
             return;
         }
         be.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent(h -> {
+            List<ItemStack> out = new ArrayList<>();
             for (int i = 0; i < h.getSlots(); i++) {
                 ItemStack in = h.getStackInSlot(i);
-                if (in.isEmpty() || !EnderChestGuard.holdsWeapon(in)) continue;
-                ItemStack out = h.extractItem(i, in.getCount(), false);
-                if (!out.isEmpty()) eject(level, be.getBlockPos(), out);
+                if (in.isEmpty()) continue;
+                if (!storageOk && directOrNbt(in)) {
+                    ItemStack taken = h.extractItem(i, in.getCount(), false);
+                    if (!taken.isEmpty()) out.add(taken);
+                } else {
+                    pullWeapons(in, out, 0);
+                }
             }
+            for (ItemStack w : out) eject(level, be.getBlockPos(), w);
         });
     }
 
-    private static void sweepContainer(ServerLevel level, Container c, BlockPos pos, Entity owner) {
+    /** Chests/barrels keep weapons but not weapons hidden in backpacks; other containers keep none. */
+    private static void sweepContainer(ServerLevel level, Container c, BlockPos pos, boolean storageOk) {
         boolean changed = false;
+        List<ItemStack> out = new ArrayList<>();
         for (int i = 0; i < c.getContainerSize(); i++) {
             ItemStack in = c.getItem(i);
-            if (in.isEmpty() || !EnderChestGuard.holdsWeapon(in)) continue;
-            c.setItem(i, ItemStack.EMPTY);
-            eject(level, pos, in);
-            changed = true;
+            if (in.isEmpty()) continue;
+            if (!storageOk && directOrNbt(in)) {
+                c.setItem(i, ItemStack.EMPTY);
+                out.add(in);
+                changed = true;
+            } else if (pullWeapons(in, out, 0)) {
+                changed = true;
+            }
         }
+        for (ItemStack w : out) eject(level, pos, w);
         if (changed) c.setChanged();
     }
-
     /** Drops the weapon on a free spot beside the block (not on top, so a hopper can't take it again). */
     private static void eject(ServerLevel level, BlockPos pos, ItemStack stack) {
         BlockPos at = freeSpotBeside(level, pos);

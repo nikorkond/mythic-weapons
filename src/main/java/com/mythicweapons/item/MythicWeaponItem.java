@@ -183,6 +183,14 @@ public abstract class MythicWeaponItem extends SwordItem {
         return getTier(stack) >= 2 || super.isFoil(stack);
     }
 
+    /** Right-clicking the weapon onto a backpack, bundle or shulker box in an inventory does nothing (no stuffing it in). */
+    @Override
+    public boolean overrideStackedOnOther(ItemStack weapon, net.minecraft.world.inventory.Slot slot,
+                                          net.minecraft.world.inventory.ClickAction action, Player player) {
+        return action == net.minecraft.world.inventory.ClickAction.SECONDARY
+                && com.mythicweapons.ContainerGuard.isContainerItem(slot.getItem());
+    }
+
     // ---------- protection: no enchanting, no durability, the dropped item cannot be destroyed ----------
 
     @Override
