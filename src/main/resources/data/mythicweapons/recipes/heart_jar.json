@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "SBS",
+    "SSS"
+  ],
+  "key": {
+    "S": { "item": "minecraft:nether_star" },
+    "B": { "item": "minecraft:glass_bottle" }
+  },
+  "result": { "item": "mythicweapons:heart_jar" }
+}

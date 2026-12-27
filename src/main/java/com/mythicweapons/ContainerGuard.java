@@ -279,6 +279,11 @@ public final class ContainerGuard {
         ItemStack stack = item.getItem();
         if (!EnderChestGuard.holdsWeapon(stack)) return;
         Player player = event.getEntity();
+        // the Blood Ring and the False God's vessel want no mythic weapon (BloodRingPower.shedWeapons)
+        if (BloodRingEvent.hasBlood(player) && !player.isCreative()) {
+            event.setCanceled(true);
+            return;
+        }
         int count = stack.getCount();
         ItemStack copy = stack.copy();
         if (player.getInventory().add(copy)) {

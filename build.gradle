@@ -37,6 +37,15 @@ minecraft {
 
             //systemProperty 'forge.logging.markers', 'REGISTRIES'
 
+            // Curios (a dependency) has mixins with SRG refmaps: in the dev game Mixin must remap them to the official names
+            def srgToMcp = fileTree("${gradle.gradleUserHomeDir}/caches/minecraftforge/forgegradle/slime-launcher/cache/net/minecraftforge/forge/${minecraft_version}-${forge_version}/mappings/srgs") {
+                include '**/srg-mcp.srg'
+            }.files.find()
+            if (srgToMcp != null) {
+                systemProperty 'mixin.env.remapRefMap', 'true'
+                systemProperty 'mixin.env.refMapRemappingFile', srgToMcp.absolutePath
+            }
+
             //args "-mixin.config=${mod_id}.mixins.json"
         }
 
@@ -65,15 +74,21 @@ repositories {
     minecraft.mavenizer(it)
     maven fg.forgeMaven
     maven fg.minecraftLibsMaven
-    // Needed for JEI
-    // maven { url = 'https://maven.blamejared.com/' }
+    // JEI (Just Enough Items): the mod hides its items from the list
+    maven { url = 'https://maven.blamejared.com/' }
+    // Curios API (the Blood Ring goes into its ring slot)
+    maven { url = 'https://maven.theillusivec4.top/' }
 }
 
 dependencies {
     // Minecraft/Forge itself
     implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
     // A 3rd party mod, which needs to be deobfuscated from SRG names to the mappings we're using
-    // implementation renamer.dependency('mezz.jei:jei-1.20.1-forge:15.20.0.129')
+    implementation renamer.dependency('top.theillusivec4.curios:curios-forge:5.14.1+1.20.1')
+    // JEI: only its API to compile the plugin (JeiHide); the full mod in the dev game to see it work
+    compileOnly renamer.dependency('mezz.jei:jei-1.20.1-common-api:15.20.0.129')
+    compileOnly renamer.dependency('mezz.jei:jei-1.20.1-forge-api:15.20.0.129')
+    runtimeOnly renamer.dependency('mezz.jei:jei-1.20.1-forge:15.20.0.129')
     // annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 }
 

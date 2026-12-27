@@ -229,6 +229,11 @@ public abstract class MythicWeaponItem extends SwordItem {
     /** Called before the dropped item's own tick: no despawning, and rescued from the void. */
     @Override
     public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
+        return guardDropped(entity);
+    }
+
+    /** No despawning, rescued from the void, kept off hoppers: for every indestructible item of the mod (also HeartJarItem). */
+    public static boolean guardDropped(ItemEntity entity) {
         if (!(entity.level() instanceof ServerLevel level)) return false;
         if (entity.getAge() != -32768) entity.setUnlimitedLifetime();
         CompoundTag data = entity.getPersistentData();

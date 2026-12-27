@@ -80,6 +80,18 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
   Format struktur 26.x: paleta `id`/`properties` zamiast `Name`/`Properties`, inne dane bloków-encji, nowe bloki (miedziane klapy, żarówki, `iron_chain`);
   konwerter zamienia bloki na odpowiedniki 1.20.1 i zostawia z bloków-encji samo `id` (puste skrzynie, gładkie sztandary, tabliczki bez tekstu).
 
+## Wydarzenie Krwawego Pierścienia (1.4.7, 2026-12-27)
+
+- Start: `/mythicweapons run event:blood_ring [gracz]` (op, `EventCommand`); pierścień w slocie ring z **Curios** (wymagany w `mods.toml`; już jest na serwerze i u graczy). Wymiar `mythicweapons:blood_sea` (Krwawe Morze, płyn `ModFluids.BLOOD`, po stojącej krwi się chodzi, płynąca/spadająca krew jest pełnym blokiem).
+- **Fałszywy Bóg** (`FalseGod`, `FalseGodEntity`/`Renderer`, kwestie `client/GodSpeech`, linie `falsegod.*` w lang): wizyty po śmierci (podczas dojścia tylko do przodu — `BloodSeaSky.onlyForward`), 4 rozkazy w NBT pierścienia `GodQuest`: 1 zemsta (zabij swojego ostatniego zabójcę), 2 ofiary (50 różnych mobów), 3 naczynie (50 śmierci), 4 rozmowa → pierścień pęka, tytuł „Something got out.”, gracz zostaje **naczyniem**.
+- **Naczynie** (`Vessel`, NBT gracza `mythicweapons.vessel.*`/`escaped`, kopiowane w `Clone`): pierwsze serce = `textures/gui/corrupted_heart.png` (`client/CorruptedHeart`); oszukanie śmierci co 10 min (1 serce + 5 s szału), głód po 20 min bez zabójstwa, przejmowanie kamery przy niskim HP, moce pierścienia bez pierścienia (`BloodRingEvent.hasBlood`). Je tylko zgniłe mięso i oczy pająka; jedzenie z zabójstw 0,25 za 1 max HP ofiary.
+- Noszący pierścień / naczynie nie mogą mieć mitycznych broni (`BloodRingPower.shedWeapons`, `ContainerGuard.onPickup`).
+- **Słoik na serce** (`item/HeartJarItem`, przepis: butelka + 8 gwiazd Netheru): Shift+PPM wyjmuje serce, PPM pełnym wkłada (tylko właściciel), niezniszczalny (`MythicWeaponItem.guardDropped`), mówi w ręce (linie 45–56, czerwone).
+- **Kraniec świata** (`GodFalls`, `EdgeFlatSource`): Krwawe Morze kończy się 4000 bloków od 0 0 (generator `mythicweapons:edge_flat`; stare światy z `minecraft:flat` w level.dat — podmiana generatora przez refleksję w `LevelEvent.Load`), krew spada w pustkę. Naczynie po śmierci trafia na brzeg (x≈3996), tam siedzi bóg; rozmowa → `/falsegod home|stay`. Brzegowa krew budzona w `LevelTickEvent` (nie w `ChunkEvent.Load` — czytanie świata podczas ładowania chunka zawieszało serwer).
+- `dimension_type/blood_sea`: min_y -64, wysokość 320 (od 1.4.7).
+- Pakiet `WhisperPacket` (kody ujemne: -7 kwestia boga, -8 flagi naczynia, -9 szał, -10 przejęcie kamery). Wersja sieci `ModNetwork.VERSION` = "4".
+- **JEI** (`JeiHide`, `@JeiPlugin`): żaden przedmiot ani płyn moda nie jest widoczny w Just Enough Items (życzenie użytkownika 2026-12-27). JEI tylko `compileOnly`/`runtimeOnly` w build.gradle, nie jest wymagany.
+
 ## Struktura
 
 ```

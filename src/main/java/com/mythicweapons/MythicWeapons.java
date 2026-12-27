@@ -11,10 +11,16 @@ public final class MythicWeapons {
 
     public MythicWeapons(FMLJavaModLoadingContext context) {
         IEventBus modBus = context.getModEventBus();
+        ModFluids.FLUID_TYPES.register(modBus); // also puts the blood block into ModBlocks.BLOCKS, so first
+        ModFluids.FLUIDS.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
+        RitualBlocks.init(); // the altar blocks go into ModBlocks.BLOCKS and ModItems.ITEMS
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.BLOCK_ENTITIES.register(modBus); // also adds the altars' block items to ModItems.ITEMS
         ModItems.ITEMS.register(modBus);
         ModItems.TABS.register(modBus);
+        ModEffects.EFFECTS.register(modBus);
+        EdgeFlatSource.GENERATORS.register(modBus);
         ModNetwork.register();
     }
 }

@@ -77,3 +77,11 @@ description='''${mod_description}'''
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+# The Blood Ring is worn in Curios' ring slot
+[[dependencies.${mod_id}]]
+    modId="curios"
+    mandatory=true
+    versionRange="[5.4,)"
+    ordering="NONE"
+    side="BOTH"

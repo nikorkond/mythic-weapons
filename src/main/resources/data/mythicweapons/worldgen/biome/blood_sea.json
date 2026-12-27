@@ -1,0 +1,20 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.8,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 2752518,
+    "fog_color": 4849674,
+    "water_color": 7340048,
+    "water_fog_color": 3014662,
+    "grass_color": 7340048,
+    "foliage_color": 7340048,
+    "ambient_sound": "minecraft:ambient.crimson_forest.loop",
+    "mood_sound": { "sound": "minecraft:ambient.crimson_forest.mood", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0 },
+    "particle": { "options": { "type": "minecraft:crimson_spore" }, "probability": 0.012 }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": []
+}

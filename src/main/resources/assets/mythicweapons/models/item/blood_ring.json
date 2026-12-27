@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mythicweapons:item/blood_ring_empty"
+  },
+  "overrides": [
+    { "predicate": { "mythicweapons:blood_tier": 2 }, "model": "mythicweapons:item/blood_ring_stone" }
+  ]
+}

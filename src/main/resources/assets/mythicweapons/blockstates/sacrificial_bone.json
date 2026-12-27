@@ -1,0 +1,5 @@
+{ "variants": {
+  "axis=x": { "model": "mythicweapons:block/sacrificial_bone", "x": 90, "y": 90 },
+  "axis=y": { "model": "mythicweapons:block/sacrificial_bone" },
+  "axis=z": { "model": "mythicweapons:block/sacrificial_bone", "x": 90 }
+} }

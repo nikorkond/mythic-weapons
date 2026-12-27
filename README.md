@@ -6,7 +6,7 @@ A Forge mod for Minecraft Java 1.20.1 that adds four mythic weapons. Each weapon
 
 ## Installation
 
-You need **Minecraft Java 1.20.1** with **Forge 47.x** (made with 47.4.29). Download `mythicweapons-<version>.jar` from [Releases](../../releases) and put it in the `mods` folder (on Windows: `%APPDATA%\.minecraft\mods`), then start the Forge 1.20.1 profile. On a server the jar goes in the server's `mods` folder, and players need the mod too.
+You need **Minecraft Java 1.20.1** with **Forge 47.x** (made with 47.4.29). Download `mythicweapons-<version>.jar` from [Releases](../../releases) and put it in the `mods` folder (on Windows: `%APPDATA%\.minecraft\mods`), then start the Forge 1.20.1 profile. On a server the jar goes in the server's `mods` folder, and players need the mod too. The mod needs **[Curios API](https://www.curseforge.com/minecraft/mc-mods/curios)** (5.4 or newer) on the server and on every client.
 
 | | Weapon | Right Click | Sneak + Right Click | Passive | Damage (I → II → III) | Speed (I → II → III) |
 |---|---|---|---|---|---|---|
@@ -74,6 +74,16 @@ The mod includes shrines with altars. They never generate in the world. Place th
 Operators can save their own builds of any size (up to 512 blocks per side) with `/mythicweapons save <from> <to> <name>`. The structure block stops at 48. Add `true` at the end to save entities too.
 
 All four weapons and their altars are in the **Mythic Weapons** creative tab. The game text is available in English and Polish.
+
+## The Blood Ring
+
+An operator starts the event with `/mythicweapons run event:blood_ring [player]`. The chosen player gets the **Blood Ring**, worn in the Curios ring slot. The ring gives blood powers and has rules of its own. In time a **False God** calls the wearer, talks to them and gives orders. What follows is for the players to find out.
+
+- Whoever wears the ring, or carries what it leaves behind, cannot hold mythic weapons. They drop and cannot be picked up.
+- **Heart Jar:** a glass bottle in the middle of the crafting grid with 8 nether stars around it. It holds what the ring leaves behind for a while. Like the weapons, it cannot be destroyed.
+- The Blood Sea is a dimension of its own. It ends 4000 blocks from its centre, where the blood falls into the void.
+
+None of the mod's items show up in **Just Enough Items** (JEI), so they cannot be looked up there. JEI is not required.
 
 ## Development
 

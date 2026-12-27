@@ -1,0 +1,16 @@
+{
+  "type": "mythicweapons:blood_sea",
+  "generator": {
+    "type": "mythicweapons:edge_flat",
+    "settings": {
+      "biome": "mythicweapons:blood_sea",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        { "block": "minecraft:bedrock", "height": 3 },
+        { "block": "mythicweapons:blood", "height": 1 }
+      ],
+      "structure_overrides": []
+    }
+  }
+}
