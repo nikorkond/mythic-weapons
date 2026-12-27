@@ -27,6 +27,16 @@ public final class EventCommand {
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal(MythicWeapons.MOD_ID)
                 .requires(src -> src.hasPermission(2))
+                // the last wearer's diary (given with the ring), to read it without the event
+                .then(Commands.literal("diary").executes(ctx -> {
+                    ctx.getSource().getPlayerOrException().getInventory().placeItemBackInInventory(RingHints.diary());
+                    return 1;
+                }))
+                // kids mode: whoever the ring demands dead keeps their items (KidsMode)
+                .then(Commands.literal("kidsmode")
+                        .executes(ctx -> kidsMode(ctx.getSource(), null))
+                        .then(Commands.literal("on").executes(ctx -> kidsMode(ctx.getSource(), true)))
+                        .then(Commands.literal("off").executes(ctx -> kidsMode(ctx.getSource(), false))))
                 .then(Commands.literal("run")
                         .then(Commands.literal("event:blood_ring")
                                 .executes(ctx -> bloodRing(ctx.getSource(), ctx.getSource().getPlayerOrException()))
@@ -37,6 +47,13 @@ public final class EventCommand {
                                 .executes(ctx -> purge(ctx.getSource(), ctx.getSource().getPlayerOrException(), ctx.getSource().getPlayerOrException()))
                                 .then(Commands.argument("victim", EntityArgument.player())
                                         .executes(ctx -> purge(ctx.getSource(), ctx.getSource().getPlayerOrException(), EntityArgument.getPlayer(ctx, "victim")))))));
+    }
+
+    private static int kidsMode(CommandSourceStack src, Boolean value) {
+        if (value != null) KidsMode.set(src.getServer(), value);
+        boolean on = KidsMode.on(src.getServer());
+        src.sendSuccess(() -> Component.translatable(on ? "message.mythicweapons.kids_mode.on" : "message.mythicweapons.kids_mode.off"), value != null);
+        return on ? 1 : 0;
     }
 
     private static int purge(CommandSourceStack src, ServerPlayer wearer, ServerPlayer victim) {

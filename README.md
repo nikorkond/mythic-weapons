@@ -82,6 +82,8 @@ An operator starts the event with `/mythicweapons run event:blood_ring [player]`
 - Whoever wears the ring, or carries what it leaves behind, cannot hold mythic weapons. They drop and cannot be picked up.
 - **Heart Jar:** a glass bottle in the middle of the crafting grid with 8 nether stars around it. It holds what the ring leaves behind for a while. Like the weapons, it cannot be destroyed.
 - The Blood Sea is a dimension of its own. It ends 4000 blocks from its centre, where the blood falls into the void.
+- The ring speaks to its wearer when it matters, and a diary of its last wearer waits near home. It is not written in plain letters.
+- **Kids mode:** `/mythicweapons kidsmode on|off` (operators; game rule `mythicweaponsKidsMode`). A player killed because the ring demands it keeps their inventory and experience for that death.
 
 None of the mod's items show up in **Just Enough Items** (JEI), so they cannot be looked up there. JEI is not required.
 

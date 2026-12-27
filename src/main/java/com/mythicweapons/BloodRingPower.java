@@ -148,6 +148,7 @@ public final class BloodRingPower {
         int before = charges(p);
         if (before >= MAX_CHARGES) return;
         setCharges(p, before + 1);
+        RingHints.charged(p, before, before + 1, com.mythicweapons.item.BloodRingItem.tier(BloodRingEvent.ringStack(p)));
         net.minecraft.world.entity.LivingEntity dead = event.getEntity();
         ServerLevel level = p.serverLevel();
         level.sendParticles(BLOOD, dead.getX(), dead.getY() + dead.getBbHeight() * 0.5, dead.getZ(), 20, 0.3, 0.4, 0.3, 0);

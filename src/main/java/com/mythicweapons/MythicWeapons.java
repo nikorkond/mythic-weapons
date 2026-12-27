@@ -22,5 +22,6 @@ public final class MythicWeapons {
         ModEffects.EFFECTS.register(modBus);
         EdgeFlatSource.GENERATORS.register(modBus);
         ModNetwork.register();
+        KidsMode.init(); // its game rule
     }
 }

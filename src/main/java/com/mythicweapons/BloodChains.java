@@ -75,11 +75,9 @@ public final class BloodChains {
         use(p, (LivingEntity) event.getTarget());
     }
 
-    /** Only a tier II ring (after the Purge) has the chains. */
+    /** Only a tier II ring (after the Purge) has the chains; before that, Shift + right click does nothing (no message). */
     private static boolean unlocked(ServerPlayer p) {
-        if (Vessel.is(p) || com.mythicweapons.item.BloodRingItem.tier(BloodRingEvent.ringStack(p)) >= 2) return true;
-        say(p, "message.mythicweapons.blood_ring.chains_locked");
-        return false;
+        return Vessel.is(p) || com.mythicweapons.item.BloodRingItem.tier(BloodRingEvent.ringStack(p)) >= 2;
     }
 
     private static boolean canHold(Entity e) {

@@ -72,7 +72,7 @@ public final class BloodSeaSky extends DimensionSpecialEffects {
         if (mc.level == null || mc.player == null || mc.level.dimension() != BloodRingEvent.BLOOD_SEA) return;
         if (!com.mythicweapons.GodFalls.nearRing(mc.player.getX(), mc.player.getZ())) return; // at the falls: look where you like
         Vec3 eye = mc.player.getEyePosition(partialTick);
-        Vec3 target = BloodRingEvent.RING_AT.add(0, 0.25, 0);
+        Vec3 target = BloodRingEvent.RING_AT.add(0, -0.2, 0); // a bit below the ring
         var gods = mc.level.getEntitiesOfClass(com.mythicweapons.FalseGodEntity.class, mc.player.getBoundingBox().inflate(48));
         if (!gods.isEmpty()) target = gods.get(0).position().add(0, 6.3, 0); // his face (floats 1.2, head at ~5.1 of 5.4)
         Vec3 d = target.subtract(eye);

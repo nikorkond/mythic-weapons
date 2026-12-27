@@ -68,17 +68,35 @@ public final class WhisperOverlay {
         spawn("event.mythicweapons.blood_ring.sea.", main, count, true);
     }
 
+    /**
+     * The Blood Ring telling its wearer something (RingHints): that line, big, around the edges of the screen, and a few
+     * smaller echoes of it; it stays a little longer than a whisper, to be read.
+     */
+    public static void hint(String key) {
+        pulseUntil = Math.max(pulseUntil, System.currentTimeMillis() + 3000);
+        Component text = Component.translatable(key);
+        place(i -> text, 3, false, 1.4f, 6500);
+        QuietChat.add(text.copy().withStyle(s -> s.withColor(BloodRingItem.BLOOD_RED).withItalic(true)));
+    }
+
     private static void spawn(String keyPrefix, int main, int count, boolean aroundRing) {
+        int extra = aroundRing ? 5 + RND.nextInt(3) : 9 + RND.nextInt(4);
+        place(i -> Component.translatable(keyPrefix + (i == 0 ? main : 1 + RND.nextInt(Math.max(1, count)))), extra, aroundRing, 1f, 0);
+    }
+
+    /** Line i (0 = the main one, bigger) for i = 0..extra; longer = extra milliseconds on screen. */
+    private static void place(java.util.function.IntFunction<Component> lineAt, int extra, boolean aroundRing, float big, int longer) {
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
         float sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
         long now = System.currentTimeMillis();
-        int extra = aroundRing ? 5 + RND.nextInt(3) : 9 + RND.nextInt(4);
         for (int i = 0; i <= extra; i++) {
-            int line = i == 0 ? main : 1 + RND.nextInt(Math.max(1, count));
-            Component text = Component.translatable(keyPrefix + line);
-            float scale = i == 0 ? 1.5f : 0.9f + RND.nextFloat() * 0.5f;
-            float angle = -14 + RND.nextFloat() * 28;
+            Component text = lineAt.apply(i);
+            float scale = i == 0 ? 1.5f * big : 0.9f + RND.nextFloat() * 0.5f;
+            boolean hint = big > 1f;
+            if (hint) scale = Math.min(scale, (i == 0 ? 0.8f : 0.45f) * sw / Math.max(1, font.width(text))); // long lines: fit the screen
+            float tilt = hint ? 5 : 14;
+            float angle = -tilt + RND.nextFloat() * tilt * 2;
             double rad = Math.toRadians(angle);
             float w = font.width(text) * scale, h = 9 * scale;
             float pad = 6;
@@ -97,7 +115,7 @@ public final class WhisperOverlay {
                 float clearW = aroundRing ? 0.06f : 0.22f, clearH = aroundRing ? 0.07f : 0.2f;
                 if (Math.abs(x - 0.5f) < clearW + boxW / 2 && Math.abs(y - 0.5f) < clearH + boxH / 2) continue; // the crosshair / the ring
                 if (overlaps(x, y, boxW, boxH, now)) continue;
-                LINES.add(new Line(text, x, y, angle, scale, now + i * 120L, 3500 + RND.nextInt(2500), RND.nextInt(), boxW, boxH));
+                LINES.add(new Line(text, x, y, angle, scale, now + i * 120L, 3500 + longer + RND.nextInt(2500), RND.nextInt(), boxW, boxH));
                 break;
             }
         }

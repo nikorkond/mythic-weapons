@@ -179,6 +179,7 @@ public final class Purge {
         BloodRingPower.setCharges(w, 0);
         ItemStack ring = BloodRingEvent.ringStack(w);
         if (!ring.isEmpty()) BloodRingItem.setTier(ring, 2);
+        RingHints.tierTwo(w);
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
         if (bolt != null) {
             bolt.moveTo(headPos.getX() + 0.5, headPos.getY(), headPos.getZ() + 0.5);

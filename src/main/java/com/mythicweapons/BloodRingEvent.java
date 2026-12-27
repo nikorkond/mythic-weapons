@@ -126,7 +126,7 @@ public final class BloodRingEvent {
     /** Facing east (yaw -90): the full moon hangs low in the east, right above the ring. */
     static final Vec3 ARRIVAL = new Vec3(-4.5, SURFACE + 0.05, 0.5);
     /** Where the ring floats; on the Blood Sea the camera always looks at it (client/BloodSeaSky.lookAtRing). */
-    public static final Vec3 RING_AT = new Vec3(5.5, SURFACE + 1.3, 0.5);
+    public static final Vec3 RING_AT = new Vec3(5.5, SURFACE + 1.45, 0.5);
     static final float ARRIVAL_YAW = -90f;
 
     /** Phase two ("yes"): a heartbeat, the screen goes dark, and the player wakes up on the Blood Sea facing the floating ring. */
@@ -172,6 +172,7 @@ public final class BloodRingEvent {
             return;
         }
         if (!ring.hasGlowingTag()) outline(sea, ring); // rings from before the outline
+        if (ring.position().distanceToSqr(RING_AT) > 0.01) ring.setPos(RING_AT); // rings from before it was raised
         glow(sea, ring);
     }
 
@@ -229,6 +230,7 @@ public final class BloodRingEvent {
         // the screen breaks like glass (client/ShatterOverlay); while it is black, the player goes home
         com.mythicweapons.network.ModNetwork.sendWhisper(p, -3, 0);
         Fx.later(SHATTER_HOME_TICKS, () -> withPlayer(server, id, BloodRingEvent::sendHome));
+        RingHints.ringTaken(p, SHATTER_HOME_TICKS); // the last wearer's diary near home, and the ring tells what it wants
     }
 
     /** When the shattered screen has gone black (cracks 1.5 s + falling 1.5 s, then a bit). */
