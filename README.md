@@ -103,8 +103,26 @@ The other side: a main god, **THE HOLY**, and four lesser gods. The mod has thei
 ![Statues of the gods](preview/statues.png)
 
 - **The prophecy:** `/mythicweapons run event:prophecy <x y z> [player]` (operators). The next time that player goes to bed, they have a dream, and wake up knowing where the Pantheon is.
-- Right click a statue to talk to the god. Three of them answer so far: **THE HOLY**, **Kairos** (the scales) and **Xiuhtecuhtli** (fire). Nestis and Alyg are still silent, and there are no rewards yet.
-- Operators can start a meeting with `/mythicweapons run event:kairos [player]` or `event:xiuhtecuhtli`, and test the orders with `/mythicweapons holy <reset|done>`.
+- Right click a statue to talk to the god. He only promises to come: go to bed, and you meet him in a dream (one god each night). THE HOLY gives all his orders that way, a lesser god only the first time; otherwise the statue answers itself. **THE HOLY**, **Kairos** (the scales), **Xiuhtecuhtli** (fire), **Nestis** (fasting) and **Alyg** (blindness: his cloth must be worn for his order; if you lose it, ask his statue again).
+- **Ranks:** the gods' orders lead from the bottom up. The rank is shown before your name; each one comes with a reward. Whoever has the Blood Ring or the heart has no rank, and the statues do not speak to them.
+
+  | Rank | What it needs | Reward |
+  |---|---|---|
+  | Novice | The first dream of THE HOLY (touch his statue, then sleep) | Wooden Cross |
+  | Monk | THE HOLY: 100 zombies; 25 skeletons in one night; one whole night without sleeping or dying | 3 Small Holy Water; you can make Holy Water |
+  | Priest | Xiuhtecuhtli: 60 burning creatures. Nestis: 60 monsters without eating | Silver Cross |
+  | Inquisitor | Kairos: 40 creatures that hit you first. Alyg: 30 monsters while blind. THE HOLY: the Wither | Golden Cross |
+
+- **Holy Water** (from the rank of Monk): right click the statue of THE HOLY with a glass bottle (once a day) for a small one, or make it yourself in a cauldron, each size from the one before:
+  - small: a full water cauldron, a Gold Ingot, a Wooden Cross (10 s);
+  - medium: 3 small ones poured into a cauldron, a Golden Apple, a Silver Cross (20 s);
+  - large: 3 medium ones, a Ghast Tear, a Golden Cross (30 s, and the undead come for you).
+
+  Throw the item in, then hold the cross up next to the cauldron until the light goes out: by day, under the open sky, without rain. You get 2 bottles. Sneak and right click with an empty hand to take the item back out. If you lower the cross, you start again; if someone with the Blood Ring or the heart comes close, the water turns to blood.
+
+  Drink it to remove bad effects and heal, or sneak and right click to throw it: it burns the undead and anyone with the Blood Ring. The player with the heart takes no hit, but is set on fire (3, 5 or 8 s) and gets Weakness, Nausea and Blindness for a short time (6, 8 or 11 s).
+- **Crosses** (wooden, silver, golden): hold right click to raise one. It pushes the undead away; silver and gold also burn them. Anyone with the Blood Ring or the heart is pushed too, and cannot hold one; the heart's player takes no hit, but is set on fire and gets Weakness and Nausea (gold: Blindness too). Silver and gold are crafted with holy water.
+- Operators can start a meeting with `/mythicweapons run event:kairos [player]`, `event:xiuhtecuhtli`, `event:nestis` or `event:alyg`, test the orders with `/mythicweapons holy <reset|done>`, and set a rank with `/mythicweapons holy rank <none|novice|monk|priest|inquisitor> [player]`.
 
 None of the mod's items show up in **Just Enough Items** (JEI), so they cannot be looked up there. JEI is not required.
 

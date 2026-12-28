@@ -213,14 +213,16 @@ public class StatueBlock extends Block implements EntityBlock {
         return state.setValue(FACING, mirror.mirror(state.getValue(FACING))).setValue(PART_X, size - 1 - state.getValue(PART_X));
     }
 
-    /** THE HOLY speaks from his statue, the lesser gods take you to their places (GodScene); some are still silent. */
+    /** The god comes in your next sleep (Prophecy) if he has something new to say, or speaks from the stone. */
     @Override
     @SuppressWarnings("deprecation")
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         LesserGod lesser = LesserGod.byId(god);
         if (size != 3 && lesser == null || hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (player instanceof ServerPlayer p) {
-            if (lesser != null) GodScene.talk(p, pos, lesser);
+            if (com.mythicweapons.BloodRingEvent.hasBlood(p)) com.mythicweapons.item.HolyWaterItem.refused(p);
+            else if (lesser != null) GodScene.talk(p, pos, lesser);
+            else if (p.getItemInHand(hand).is(net.minecraft.world.item.Items.GLASS_BOTTLE)) com.mythicweapons.item.HolyWaterItem.fill(p, pos, p.getItemInHand(hand));
             else HolyRealm.talk(p, pos, HolyQuest.God.THE_HOLY);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

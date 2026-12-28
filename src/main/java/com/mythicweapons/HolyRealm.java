@@ -50,8 +50,8 @@ import org.joml.Vector3f;
  * The world of THE HOLY, the Blood Sea's opposite: an endless sea of bright blue water you walk on, under a blinding
  * sun. The prophecy brings you here in a dream (Prophecy): he waits ahead, a hand held out to you, the sun always right
  * behind his head, so his face cannot be seen (client/HolyRenderer, client/HolySky). Walk up to him and he speaks; then
- * the light takes you back to where you were. His statue in the Pantheon speaks too, without taking you anywhere, and
- * gives his orders (HolyQuest).
+ * the light takes you back to where you were. His orders (HolyQuest) come in the same way, in the sleep after you touched
+ * his statue in the Pantheon; from the stone he only reminds.
  */
 @Mod.EventBusSubscriber(modid = MythicWeapons.MOD_ID)
 public final class HolyRealm {
@@ -126,8 +126,8 @@ public final class HolyRealm {
     }
 
     /** From the dream (Prophecy) to his world. */
-    static void enter(ServerPlayer p) {
-        travel(p, pl -> arrive(pl, pl.getServer().getLevel(HOLY_SEA)));
+    static boolean enter(ServerPlayer p) {
+        return travel(p, pl -> arrive(pl, pl.getServer().getLevel(HOLY_SEA)));
     }
 
     /** Through the light onto the sea, remembering the way back; false if that cannot be done now. */
@@ -169,26 +169,30 @@ public final class HolyRealm {
         BloodRingEvent.sound(p, SoundEvents.BEACON_DEACTIVATE, 0.8f, 1.4f, Vec3.ZERO);
         MinecraftServer server = p.getServer();
         UUID who = p.getUUID();
-        if (Prophecy.dreaming(p)) Prophecy.wake(p);
-        Fx.later(50, () -> BloodRingEvent.withPlayer(server, who, HolyQuest::back)); // when the light has faded
+        boolean dreamt = Prophecy.wake(p);
+        Fx.later(dreamt ? 110 : 50, () -> BloodRingEvent.withPlayer(server, who, HolyQuest::back)); // when the light has faded, or the eyes are open
     }
 
     /** Close enough: he speaks and they stand and listen, their eyes turned to him (client/HolySky.look); then the light. */
     private static void speak(ServerPlayer p) {
         boolean dream = Prophecy.dreaming(p);
-        int[][] lines = dream ? Prophecy.SPEECH : HolyQuest.speech(p, HolyQuest.God.THE_HOLY);
+        int[][] lines = dream ? Prophecy.SPEECH : HolyQuest.dream(p);
         int end = length(lines) + 10;
         p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, end, 255, false, false, false));
         p.addEffect(new MobEffectInstance(MobEffects.JUMP, end, -10, false, false, false)); // below zero: no jumping
         say(p, lines, pl -> pl.level().dimension() == HOLY_SEA, pl -> {
-            if (!dream) HolyQuest.heard(pl, HolyQuest.God.THE_HOLY);
+            if (!dream) HolyQuest.dreamt(pl);
             throughLight(pl, HolyRealm::leave);
         });
     }
 
-    /** Right click on a god's statue (block/StatueBlock): he speaks from the stone, and gives his order right there. */
+    /** Right click on a god's statue (block/StatueBlock): he speaks from the stone. THE HOLY only if there is nothing new; else he comes in their sleep. */
     public static void talk(ServerPlayer p, BlockPos statue, HolyQuest.God god) {
         if (busy(p) || Prophecy.dreaming(p)) return;
+        if (god == HolyQuest.God.THE_HOLY && HolyQuest.hasNews(p)) {
+            GodScene.call(p, statue, Prophecy.HOLY, SoundEvents.BELL_RESONATE, net.minecraft.core.particles.ParticleTypes.END_ROD);
+            return;
+        }
         Level level = p.level();
         say(p, HolyQuest.speech(p, god), pl -> pl.level() == level && pl.distanceToSqr(Vec3.atCenterOf(statue)) < 16 * 16, pl -> {
             HolyQuest.heard(pl, god);
@@ -213,7 +217,7 @@ public final class HolyRealm {
             Fx.later(t, () -> listener(server, id, speech, stays, pl -> {
                 ModNetwork.sendWhisper(pl, -13, line[0]);
                 LesserGod lesser = LesserGod.speaking(line[0]);
-                BloodRingEvent.sound(pl, lesser != null ? lesser.voice : SoundEvents.BELL_RESONATE, lesser == LesserGod.KAIROS ? 1f : 0.5f, lesser != null ? 0.5f : 0.8f, new Vec3(0, 3, 0));
+                BloodRingEvent.sound(pl, lesser != null ? lesser.voice : SoundEvents.BELL_RESONATE, lesser == LesserGod.XIUHTECUHTLI ? 0.5f : 1f, lesser != null ? 0.5f : 0.8f, new Vec3(0, 3, 0));
                 BloodRingEvent.sound(pl, SoundEvents.AMETHYST_BLOCK_CHIME, 1f, lesser != null ? 0.8f : 0.6f, new Vec3(0, 3, 0));
             }));
             t += line[1];
@@ -223,6 +227,11 @@ public final class HolyRealm {
             ModNetwork.sendWhisper(pl, -13, 0);
             then.accept(pl);
         }));
+    }
+
+    /** He breaks off. */
+    static void hush(ServerPlayer p) {
+        if (LISTENING.remove(p.getUUID()) != null) ModNetwork.sendWhisper(p, -13, 0);
     }
 
     /** Only while they are still there, listening to that same speech; walking away ends it. */
@@ -249,7 +258,7 @@ public final class HolyRealm {
         UUID id = p.getUUID();
         MOVING.add(id);
         ModNetwork.sendWhisper(p, -12, WHITE);
-        Fx.later(WHITE + 4, () -> BloodRingEvent.withPlayer(server, id, move));
+        Fx.later(WHITE + 4, () -> BloodRingEvent.withPlayer(server, id, move.andThen(pl -> ModNetwork.sendWhisper(pl, -12, 0))));
         Fx.later(WHITE + 4 + SETTLE, () -> MOVING.remove(id));
     }
 

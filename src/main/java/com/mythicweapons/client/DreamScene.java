@@ -1,5 +1,6 @@
 package com.mythicweapons.client;
 
+import com.mythicweapons.LesserGod;
 import com.mythicweapons.Prophecy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -9,7 +10,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
 
 /**
- * The prophecy's cutscenes (Prophecy, packet -15). 1: you lie in bed and cannot sleep: the eyelids fall and open again, you
+ * The prophecy's cutscenes (Prophecy, packet -15). 1 (and 3 + a lesser god, with his own words and light): you lie in bed and cannot sleep: the eyelids fall and open again, you
  * lie on your back, on one side, on the other, a light shines under your eyelids, and they close for good; THE HOLY's
  * white light takes over (HolyLight). 2: you wake up: the eyes open, close, open, and you are on your feet.
  */
@@ -22,16 +23,23 @@ public final class DreamScene {
     private static final int[][] WORDS = {{26, 66}, {70, 114}, {134, 182}, {202, 252}, {272, 330}};
     private static final int LEFT = 117, RIGHT = 185, UP = 44; // when the pose changes, always behind closed eyes
 
+    /** The light under the eyelids: THE HOLY's, and each lesser god's (0 = Alyg brings none). */
+    private static final int LIGHT = 0xFFE9B0;
+    private static final int[] GODS_LIGHT = {0xFFCF4A, 0xFF6A1A, 0xB46BE8, 0};
+
     private static int mode, t;
+    /** Whose dream it is, null = THE HOLY's. */
+    private static LesserGod god;
     private static float yaw;
 
     public static void start(int scene) {
         Minecraft mc = Minecraft.getInstance();
         clear();
-        mode = scene;
+        mode = scene > 2 ? 1 : scene;
+        god = scene > 2 ? LesserGod.values()[scene - 3] : null;
         if (mc.player == null) return;
         yaw = mc.player.getYRot();
-        if (scene == 1) {
+        if (mode == 1) {
             mc.player.setForcedPose(Pose.SLEEPING);
             if (mc.screen != null && !mc.screen.isPauseScreen()) mc.setScreen(null); // the bed's screen
         }
@@ -98,8 +106,9 @@ public final class DreamScene {
         g.fill(0, 0, width, height, (int) (night * 150) << 24 | 0x060A1C);
         // the light that comes at the end
         float glow = mode == 1 ? Mth.clamp((time - 190) / 80f, 0, 1) * (0.75f + 0.25f * Mth.sin(time * 0.2f)) : 0;
-        if (glow > 0.01f) { // strongest in the middle of the eye
-            int a = (int) (glow * 235) << 24 | 0xFFE9B0, none = (int) (glow * 60) << 24 | 0xFFE9B0;
+        int light = god == null ? LIGHT : GODS_LIGHT[god.ordinal()];
+        if (glow > 0.01f && light != 0) { // strongest in the middle of the eye
+            int a = (int) (glow * 235) << 24 | light, none = (int) (glow * 60) << 24 | light;
             g.fillGradient(0, height / 6, width, height / 2, none, a);
             g.fillGradient(0, height / 2, width, height * 5 / 6, a, none);
         }
@@ -127,7 +136,7 @@ public final class DreamScene {
             float alpha = Math.min(1, Math.min((time - WORDS[i][0]) / 10f, (WORDS[i][1] - time) / 10f));
             int a = (int) (alpha * 255);
             if (a < 5) continue;
-            Component text = Component.translatable("dream.mythicweapons." + (i + 1)).withStyle(s -> s.withItalic(true));
+            Component text = Component.translatable("dream.mythicweapons." + (i + 1) + (i == 3 && god != null ? "." + god.id : "")).withStyle(s -> s.withItalic(true));
             g.pose().pushPose();
             g.pose().translate(width / 2f, height * 0.8f, 0);
             g.pose().scale(1.5f, 1.5f, 1);

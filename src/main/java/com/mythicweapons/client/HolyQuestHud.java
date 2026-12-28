@@ -1,6 +1,7 @@
 package com.mythicweapons.client;
 
 import com.mythicweapons.HolyQuest;
+import com.mythicweapons.ModItems;
 import com.mythicweapons.PantheonBlocks;
 import java.util.stream.Stream;
 import net.minecraft.Util;
@@ -29,7 +30,7 @@ public final class HolyQuestHud {
         long shownAt, changedAt;
     }
 
-    /** One for each god: THE HOLY's (orders 1-9), Kairos's (11-19), Xiuhtecuhtli's (21-29). */
+    /** One for each god: THE HOLY's (orders 1-9), Kairos's (11-19), Xiuhtecuhtli's (21-29), Nestis's (31-39), Alyg's (41-49). */
     private static final Panel[] PANELS = Stream.generate(Panel::new).limit(HolyQuest.God.values().length).toArray(Panel[]::new);
     private static boolean hidden;
 
@@ -62,6 +63,7 @@ public final class HolyQuestHud {
     }
 
     public static void render(GuiGraphics g, int width, int height) {
+        if (DreamScene.active()) return;
         Minecraft mc = Minecraft.getInstance();
         if (hidden || mc.options.renderDebug) return;
         int all = 0;
@@ -80,7 +82,7 @@ public final class HolyQuestHud {
         boolean done = count >= goal;
         Component title = Component.translatable("quest.mythicweapons.holy." + quest).withStyle(s -> s.withBold(true));
         Component task = Component.translatable("quest.mythicweapons.holy." + quest + (done ? ".return" : ".task"));
-        String progress = count + "/" + goal;
+        String progress = quest == HolyQuest.VIGIL ? count + "%" : count + "/" + goal;
         int w = Math.max(132, Math.max(font.width(title) + 16, 28 + font.width(task) + (done ? 0 : 10 + font.width(progress)) + 6)), h = HEIGHT;
         float in = Mth.clamp((now - panel.shownAt) / (float) SLIDE_MS, 0, 1);
         in = 1 - (1 - in) * (1 - in) * (1 - in);
@@ -94,7 +96,16 @@ public final class HolyQuestHud {
         g.drawString(font, title, x + (w - font.width(title)) / 2, y + 6, INK, false);
         g.fill(x + 8, y + 16, x + w - 8, y + 17, GOLD);
 
-        g.renderItem(new ItemStack(done ? Items.SUNFLOWER : quest == HolyQuest.DEBTS ? PantheonBlocks.KAIROS.get() : quest == HolyQuest.BURNING ? PantheonBlocks.XIUHTECUHTLI.get() : Items.ZOMBIE_HEAD), x + 6, y + 18);
+        g.renderItem(new ItemStack(done ? Items.SUNFLOWER : switch (quest) {
+            case HolyQuest.BONES -> Items.SKELETON_SKULL;
+            case HolyQuest.VIGIL -> Items.CLOCK;
+            case HolyQuest.CROWN -> Items.WITHER_SKELETON_SKULL;
+            case HolyQuest.DEBTS -> PantheonBlocks.KAIROS.get();
+            case HolyQuest.BURNING -> PantheonBlocks.XIUHTECUHTLI.get();
+            case HolyQuest.FASTING -> PantheonBlocks.NESTIS.get();
+            case HolyQuest.DARKNESS -> ModItems.BLINDFOLD.get();
+            default -> Items.ZOMBIE_HEAD;
+        }), x + 6, y + 18);
         g.drawString(font, task, x + 26, y + 23, INK, false);
         if (!done) g.drawString(font, progress, x + w - 8 - font.width(progress), y + 23, SOFT, false);
 

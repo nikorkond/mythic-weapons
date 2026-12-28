@@ -55,9 +55,14 @@ public final class HolySky extends DimensionSpecialEffects {
         return mc.level != null && mc.level.dimension() == HolyRealm.HOLY_SEA;
     }
 
+    /** Blind (Alyg's dark): no sun, no gold, only the game's own black. */
+    private static boolean dark(Minecraft mc) {
+        return mc.player != null && mc.player.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS);
+    }
+
     /** The fog is exactly the sky's colour at the horizon, so the sea has no edge. */
     public static void fogColor(net.minecraftforge.client.event.ViewportEvent.ComputeFogColor event) {
-        if (!here(Minecraft.getInstance()) || event.getCamera().getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
+        if (!here(Minecraft.getInstance()) || dark(Minecraft.getInstance()) || event.getCamera().getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) return;
         event.setRed(HORIZON[0]);
         event.setGreen(HORIZON[1]);
         event.setBlue(HORIZON[2]);
@@ -65,7 +70,7 @@ public final class HolySky extends DimensionSpecialEffects {
 
     /** A golden haze far away: the water melts into the sky. */
     public static void fog(net.minecraftforge.client.event.ViewportEvent.RenderFog event) {
-        if (!here(Minecraft.getInstance()) || event.getMode() != net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN
+        if (!here(Minecraft.getInstance()) || dark(Minecraft.getInstance()) || event.getMode() != net.minecraft.client.renderer.FogRenderer.FogMode.FOG_TERRAIN
                 || event.getType() != net.minecraft.world.level.material.FogType.NONE) return;
         event.setNearPlaneDistance(event.getFarPlaneDistance() * 0.3f);
         event.setCanceled(true); // = use these distances
@@ -92,15 +97,15 @@ public final class HolySky extends DimensionSpecialEffects {
         return lesser.isEmpty() ? null : LesserGodRenderer.head(lesser.get(0), partialTick).add(0, -0.4, 0);
     }
 
-    /** Meeting a lesser god you stand and watch. */
+    /** Meeting a lesser god you stand and watch; only in the dark you walk (to Alyg). */
     public static void still(net.minecraft.client.player.Input in) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && GodScene.near(mc.player)) DreamScene.stop(in);
+        if (mc.player != null && GodScene.near(mc.player) && !dark(mc)) DreamScene.stop(in);
     }
 
     /** While he speaks, the listener's eyes turn to him, softly. */
     public static void look(Minecraft mc, float partialTick) {
-        if (!here(mc) || mc.player == null || mc.isPaused() || !GodSpeech.holySpeaks()) return;
+        if (!here(mc) || mc.player == null || mc.isPaused() || dark(mc) || !GodSpeech.holySpeaks()) return;
         Vec3 eye = mc.player.getEyePosition(partialTick);
         Vec3 face = face(mc.level, eye, partialTick);
         if (face == null) return;
@@ -116,6 +121,7 @@ public final class HolySky extends DimensionSpecialEffects {
     @Override
     public boolean renderSky(ClientLevel level, int ticks, float partialTick, PoseStack pose, Camera camera, Matrix4f projection,
                              boolean isFoggy, Runnable setupFog) {
+        if (dark(Minecraft.getInstance())) return true;
         Matrix4f m = pose.last().pose();
         BufferBuilder buf = Tesselator.getInstance().getBuilder();
         RenderSystem.depthMask(false);
@@ -180,7 +186,7 @@ public final class HolySky extends DimensionSpecialEffects {
     /** The sun's path: glints lying on the water from you to him and on to the horizon; after the water is drawn. */
     public static void renderPath(net.minecraftforge.client.event.RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (event.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || !here(mc)) return;
+        if (event.getStage() != net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS || !here(mc) || dark(mc)) return;
         Vec3 eye = event.getCamera().getPosition(), sun = sun(mc.level, eye, event.getPartialTick());
         double y = -1 + 0.9 - eye.y; // just over the drawn water
         if (y > -0.1) return;

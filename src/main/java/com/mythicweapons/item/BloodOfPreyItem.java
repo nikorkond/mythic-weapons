@@ -31,7 +31,7 @@ import net.minecraftforge.fml.common.Mod;
 /**
  * Blood of Prey: a ring wearer (any tier) or the vessel with full blood (10) and an empty glass bottle in the off hand
  * fills one bottle each second, for one drop of blood. One sip: whoever has the blood gets the drop back, anyone else
- * Regeneration II for 2 s. Stacks to 16; the texture is the Blood Vial's.
+ * Regeneration II for 2 s; no bottle comes back. Stacks to 16; the texture is the Blood Vial's.
  */
 @Mod.EventBusSubscriber(modid = MythicWeapons.MOD_ID)
 public class BloodOfPreyItem extends Item {
@@ -87,10 +87,7 @@ public class BloodOfPreyItem extends Item {
         }
         if (entity instanceof ServerPlayer p) p.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));
         if (entity instanceof Player p && p.getAbilities().instabuild) return stack;
-        stack.shrink(1);
-        ItemStack bottle = new ItemStack(Items.GLASS_BOTTLE);
-        if (stack.isEmpty()) return bottle;
-        if (entity instanceof Player p && !p.getInventory().add(bottle)) p.drop(bottle, false);
+        stack.shrink(1); // the bottle is gone too (user's wish, 2026-12-28)
         return stack;
     }
 

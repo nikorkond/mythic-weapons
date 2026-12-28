@@ -1,0 +1,58 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "level": "1",
+        "water": "plain|blood"
+      },
+      "apply": {
+        "model": "minecraft:block/water_cauldron_level1"
+      }
+    },
+    {
+      "when": {
+        "level": "1",
+        "water": "small|medium|large"
+      },
+      "apply": {
+        "model": "mythicweapons:block/holy_cauldron_level1"
+      }
+    },
+    {
+      "when": {
+        "level": "2",
+        "water": "plain|blood"
+      },
+      "apply": {
+        "model": "minecraft:block/water_cauldron_level2"
+      }
+    },
+    {
+      "when": {
+        "level": "2",
+        "water": "small|medium|large"
+      },
+      "apply": {
+        "model": "mythicweapons:block/holy_cauldron_level2"
+      }
+    },
+    {
+      "when": {
+        "level": "3",
+        "water": "plain|blood"
+      },
+      "apply": {
+        "model": "minecraft:block/water_cauldron_full"
+      }
+    },
+    {
+      "when": {
+        "level": "3",
+        "water": "small|medium|large"
+      },
+      "apply": {
+        "model": "mythicweapons:block/holy_cauldron_full"
+      }
+    }
+  ]
+}

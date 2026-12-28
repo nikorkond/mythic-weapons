@@ -1,0 +1,280 @@
+{
+ "textures": {
+  "cloth": "mythicweapons:item/blindfold_cloth",
+  "particle": "mythicweapons:item/blindfold_cloth"
+ },
+ "elements": [
+  {
+   "from": [
+    0.4,
+    5.4,
+    0.4
+   ],
+   "to": [
+    15.6,
+    9.8,
+    15.6
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      16,
+      4
+     ],
+     "texture": "#cloth"
+    },
+    "south": {
+     "uv": [
+      0,
+      12,
+      16,
+      16
+     ],
+     "texture": "#cloth"
+    },
+    "east": {
+     "uv": [
+      0,
+      12,
+      16,
+      16
+     ],
+     "texture": "#cloth"
+    },
+    "west": {
+     "uv": [
+      0,
+      12,
+      16,
+      16
+     ],
+     "texture": "#cloth"
+    },
+    "up": {
+     "uv": [
+      0,
+      5,
+      16,
+      6
+     ],
+     "texture": "#cloth"
+    },
+    "down": {
+     "uv": [
+      0,
+      5,
+      16,
+      6
+     ],
+     "texture": "#cloth"
+    }
+   }
+  },
+  {
+   "from": [
+    6.2,
+    5.8,
+    15.6
+   ],
+   "to": [
+    9.8,
+    9.4,
+    17.2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "texture": "#cloth"
+    },
+    "south": {
+     "uv": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "texture": "#cloth"
+    },
+    "east": {
+     "uv": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "texture": "#cloth"
+    },
+    "west": {
+     "uv": [
+      4,
+      6,
+      8,
+      10
+     ],
+     "texture": "#cloth"
+    },
+    "up": {
+     "uv": [
+      0,
+      5,
+      16,
+      6
+     ],
+     "texture": "#cloth"
+    },
+    "down": {
+     "uv": [
+      0,
+      5,
+      16,
+      6
+     ],
+     "texture": "#cloth"
+    }
+   }
+  },
+  {
+   "from": [
+    4.6,
+    -1.5,
+    15.9
+   ],
+   "to": [
+    7,
+    6.4,
+    16.7
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      5,
+      6,
+      15
+     ],
+     "texture": "#cloth"
+    },
+    "south": {
+     "uv": [
+      2,
+      5,
+      6,
+      15
+     ],
+     "texture": "#cloth"
+    },
+    "east": {
+     "uv": [
+      2,
+      5,
+      6,
+      15
+     ],
+     "texture": "#cloth"
+    },
+    "west": {
+     "uv": [
+      2,
+      5,
+      6,
+      15
+     ],
+     "texture": "#cloth"
+    },
+    "up": {
+     "uv": [
+      0,
+      5,
+      16,
+      6
+     ],
+     "texture": "#cloth"
+    },
+    "down": {
+     "uv": [
+      0,
+      5,
+      16,
+      6
+     ],
+     "texture": "#cloth"
+    }
+   }
+  },
+  {
+   "from": [
+    9,
+    -3.5,
+    15.8
+   ],
+   "to": [
+    11.4,
+    6.4,
+    16.6
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2,
+      5,
+      6,
+      15
+     ],
+     "texture": "#cloth"
+    },
+    "south": {
+     "uv": [
+      2,
+      5,
+      6,
+      15
+     ],
+     "texture": "#cloth"
+    },
+    "east": {
+     "uv": [
+      2,
+      5,
+      6,
+      15
+     ],
+     "texture": "#cloth"
+    },
+    "west": {
+     "uv": [
+      2,
+      5,
+      6,
+      15
+     ],
+     "texture": "#cloth"
+    },
+    "up": {
+     "uv": [
+      0,
+      5,
+      16,
+      6
+     ],
+     "texture": "#cloth"
+    },
+    "down": {
+     "uv": [
+      0,
+      5,
+      16,
+      6
+     ],
+     "texture": "#cloth"
+    }
+   }
+  }
+ ]
+}

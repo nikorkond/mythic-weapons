@@ -121,7 +121,9 @@ public final class BloodManualScreen extends Screen {
         super.render(graphics, mx, my, partial);
         for (Spot s : spots) {
             if (mx < s.x || my < s.y || mx >= s.x + s.size || my >= s.y + s.size) continue;
-            g.renderTooltip(font, s.stack, mx, my);
+            // the compass is only a picture here: just its name, not the nights left
+            if (s.stack.is(ModItems.BLOOD_COMPASS.get())) g.renderTooltip(font, s.stack.getHoverName(), mx, my);
+            else g.renderTooltip(font, s.stack, mx, my);
             break;
         }
     }

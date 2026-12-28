@@ -14,7 +14,7 @@ import net.minecraftforge.network.NetworkEvent;
  * -4 sets how many health points of absorption are the Blood Ring's blood hearts, -5 the blood charges (0-10),
  * -6 whether the Purge (blood moon) is on, -7 the False God's line {@code lines} (0 clears it),
  * -11 a Blood Ring hint (RingHints.key(lines)) scattered over the screen like the whispers,
- * -12 the white light of THE HOLY, all white after {@code lines} ticks (client/HolyLight),
+ * -12 the white light of THE HOLY, all white after {@code lines} ticks, 0 = moved, it may fade (client/HolyLight),
  * -13 his line {@code lines} (0 clears it), -14 a god's quest panel: quest * 1000 + count (client/HolyQuestHud),
  * -15 the prophecy's cutscene {@code lines}: 1 falling asleep, 2 waking up (client/DreamScene).
  */

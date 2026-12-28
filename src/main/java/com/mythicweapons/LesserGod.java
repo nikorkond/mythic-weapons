@@ -22,7 +22,22 @@ public enum LesserGod {
             new int[][] {{51, 85}},
             new int[][] {{52, 90}, {53, 105}, {54, 100}, {55, 90}, {56, 110}, {57, 95}, {58, 110}, {59, 85}, {60, 85}},
             new int[][] {{61, 95}}, new int[][] {{62, 80}, {63, 95}, {64, 95}}, new int[][] {{65, 95}},
-            ParticleTypes.FLAME, SoundEvents.FIRECHARGE_USE, SoundEvents.BLAZE_SHOOT);
+            ParticleTypes.FLAME, SoundEvents.FIRECHARGE_USE, SoundEvents.BLAZE_SHOOT),
+    /** Fasting. A giant's table with a huge empty bowl (tools/gen-hunger-shrine.mjs). */
+    NESTIS("nestis", HolyQuest.God.NESTIS, "hunger_god", true, 8, 71,
+            new int[][] {{71, 90}},
+            new int[][] {{72, 95}, {73, 105}, {74, 105}, {75, 100}, {76, 100}, {77, 95}, {78, 90}, {79, 110}, {80, 80}},
+            new int[][] {{81, 95}}, new int[][] {{82, 80}, {83, 95}, {84, 100}}, new int[][] {{85, 95}},
+            ParticleTypes.WITCH, SoundEvents.DECORATED_POT_HIT, SoundEvents.CHORUS_FRUIT_TELEPORT),
+    /** Blindness. You see nothing and walk after his voice (GodScene.walk); then an eclipse behind him (tools/gen-blind-shrine.mjs). */
+    ALYG("alyg", HolyQuest.God.ALYG, "blind_god", true, 7, 91,
+            new int[][] {{91, 90}, {92, 85}},
+            new int[][] {{93, 95}, {94, 100}, {95, 95}, {96, 95}, {97, 105}, {98, 85}, {99, 105}, {100, 90}},
+            new int[][] {{101, 95}}, new int[][] {{102, 85}, {103, 110}}, new int[][] {{106, 90}},
+            ParticleTypes.SMOKE, SoundEvents.SOUL_ESCAPE, SoundEvents.ILLUSIONER_PREPARE_BLINDNESS);
+
+    /** While you look for Alyg: closer, further away. THE HOLY's later lines (from 201 on) are not a lesser god's. */
+    static final int WARMER = 104, COLDER = 105, HOLY_AGAIN = 201;
 
     /** His statue is the block id + "_statue"; his skin textures/entity/id.png. */
     public final String id;
@@ -57,6 +72,11 @@ public enum LesserGod {
         this.move = move;
     }
 
+    /** Below this rank his statue does not speak to them the first time. */
+    Rank needs() {
+        return this == XIUHTECUHTLI || this == NESTIS ? Rank.MONK : Rank.PRIEST;
+    }
+
     /** The one with this statue, null if that god is still silent (or is THE HOLY). */
     public static LesserGod byId(String id) {
         for (LesserGod g : values()) if (g.id.equals(id)) return g;
@@ -71,7 +91,7 @@ public enum LesserGod {
     /** Whose line it is, null = THE HOLY's. */
     static LesserGod speaking(int line) {
         LesserGod found = null;
-        for (LesserGod g : values()) if (line >= g.first) found = g;
+        if (line < HOLY_AGAIN) for (LesserGod g : values()) if (line >= g.first) found = g;
         return found;
     }
 }

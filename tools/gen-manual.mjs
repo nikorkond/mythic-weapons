@@ -52,27 +52,28 @@ const GOLD = ['#6b4711', '#a8761f', '#dcaa3a', '#f6d878'], BLOOD = ['#4a0710', '
   save(path.join(TEX, 'gui/blood_manual.png'));
 }
 
-// ---- the item: a closed book, a drop of blood on it ----
+// ---- the item: a brown leather book, a blood-red blade across it, a red ribbon (the user's own drawing, 2026-12-28) ----
 {
   const { px, save } = canvas(16, 16);
-  const C = { o: '#16040700'.slice(0, 7), d: COVER[1], c: COVER[2], l: COVER[3], h: '#86202c', g: GOLD[2], G: GOLD[3], k: GOLD[0], p: PAPER[3], q: PAPER[1], b: '#e0323a', B: '#ff8a7c', r: BLOOD[2] };
+  // leather a c d, its edge j l, blade b e f g h, paper i k, red m n o p q
+  const C = { a: '#3f2816', b: '#69262d', c: '#5b3928', d: '#724838', e: '#b54b5f', f: '#b83751', g: '#b02a47', h: '#3d0d19', i: '#d6ceb6', j: '#35220f', k: '#bba98c', l: '#1f1208', m: '#730017', n: '#57061a', o: '#990030', p: '#85042d', q: '#8a163d' };
   [
     '................',
-    '..ooooooooooo...',
-    '.oGgllllllgGko..',
-    '.ogdhhhhhhhlgo..',
-    '.oldhcccccclco..',
-    '.oldhccbccclco..',
-    '.oldhccbccclco..',
-    '.oldhcbBbcclco..',
-    '.oldhbBbbrclco..',
-    '.oldhbbbbrclco..',
-    '.oldhcbrrccdco..',
-    '.ogdhcccccddgo..',
-    '.oGgdddddddgko..',
-    '.oqppppppppppo..',
-    '..oqqqqqqqqqqo..',
-    '...oooooooooo...',
+    '.......aa.......',
+    '..bbb.acdaa.....',
+    '..beebbddddaa...',
+    '...bfefbcdddda..',
+    '...bgfhebbcdcca.',
+    '..adbeehfgbcca..',
+    '.acddbffhfbcai..',
+    '.jacddbefhbakij.',
+    '.jlaacdbbbmnkjl.',
+    '.jlkkaaccanbjl..',
+    '.ljkookaakijl...',
+    '..lppoikkijl....',
+    '...qpjjikjl.....',
+    '..qqolljjl......',
+    '..po...ll.......',
   ].forEach((row, y) => [...row].forEach((ch, x) => px(x, y, C[ch])));
   save(path.join(TEX, 'item/blood_altar_manual.png'));
 }

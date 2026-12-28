@@ -63,6 +63,7 @@ public final class ClientEvents {
         event.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), "holy_quest", (gui, g, partialTick, width, height) -> HolyQuestHud.render(g, width, height));
         event.registerAboveAll("pantheon", (gui, g, partialTick, width, height) -> PantheonHud.render(g, partialTick, width, height));
         event.registerAboveAll("dream", (gui, g, partialTick, width, height) -> DreamScene.render(g, partialTick, width, height));
+        event.registerAboveAll("cross_scene", (gui, g, partialTick, width, height) -> CrossSceneView.render(g, partialTick, width, height));
         event.registerAboveAll("holy_light", (gui, g, partialTick, width, height) -> HolyLight.render(g, width, height));
         }
 
@@ -76,9 +77,15 @@ public final class ClientEvents {
             event.registerBlockEntityRenderer(ModBlocks.ALTAR_ENTITY.get(), AltarRenderer::new);
             event.registerBlockEntityRenderer(com.mythicweapons.RitualBlocks.BLOOD_HEART_ENTITY.get(), BloodAltarRenderer::new);
             event.registerBlockEntityRenderer(com.mythicweapons.PantheonBlocks.STATUE_ENTITY.get(), StatueRenderer::new);
+            event.registerBlockEntityRenderer(com.mythicweapons.PantheonBlocks.CAULDRON_ENTITY.get(), HolyCauldronRenderer::new);
             event.registerEntityRenderer(com.mythicweapons.ModEntities.FALSE_GOD.get(), FalseGodRenderer::new);
             event.registerEntityRenderer(com.mythicweapons.HolyRealm.THE_HOLY.get(), HolyRenderer::new);
             event.registerEntityRenderer(com.mythicweapons.GodScene.LESSER_GOD.get(), LesserGodRenderer::new);
+        }
+
+        @SubscribeEvent
+        public static void addLayers(EntityRenderersEvent.AddLayers event) {
+            CrossSceneRenderer.create(event.getContext());
         }
 
         /** Blood potions take their potion's colour, like vanilla ones (layer 0: the liquid). */
@@ -87,6 +94,16 @@ public final class ClientEvents {
             event.register((stack, layer) -> layer == 0 ? net.minecraft.world.item.alchemy.PotionUtils.getColor(
                             net.minecraft.world.item.alchemy.PotionUtils.getCustomEffects(stack)) : -1, // of its own effects: it has no vanilla potion
                     ModItems.BLOOD_POTION.get());
+        }
+
+        /** The water in a holy cauldron: its own colour for each size. */
+        @SubscribeEvent
+        public static void registerBlockColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Block event) {
+            event.register((state, level, pos, tint) -> {
+                var water = state.getValue(com.mythicweapons.block.HolyCauldronBlock.WATER);
+                return water == com.mythicweapons.block.HolyCauldronBlock.Water.PLAIN && level != null && pos != null
+                        ? net.minecraft.client.renderer.BiomeColors.getAverageWaterColor(level, pos) : water.color;
+            }, com.mythicweapons.PantheonBlocks.CAULDRON.get());
         }
 
         @SubscribeEvent
@@ -123,6 +140,7 @@ public final class ClientEvents {
                 BloodSeaSky.lookAtRing(Minecraft.getInstance(), event.renderTickTime);
                 CorruptedHeart.steer(Minecraft.getInstance(), event.renderTickTime);
                 HolySky.look(Minecraft.getInstance(), event.renderTickTime);
+                CrossSceneView.frame(Minecraft.getInstance(), event.renderTickTime);
             }
         }
 
@@ -130,16 +148,19 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void onFogColor(net.minecraftforge.client.event.ViewportEvent.ComputeFogColor event) {
             HolySky.fogColor(event);
+            CrossSceneView.fogColor(event);
         }
 
         @SubscribeEvent
         public static void onFog(net.minecraftforge.client.event.ViewportEvent.RenderFog event) {
             HolySky.fog(event);
+            CrossSceneView.fog(event);
         }
 
         @SubscribeEvent
         public static void onRenderStage(net.minecraftforge.client.event.RenderLevelStageEvent event) {
             HolySky.renderPath(event);
+            CrossSceneFx.renderStage(event);
         }
 
         @SubscribeEvent
@@ -153,11 +174,23 @@ public final class ClientEvents {
         @SubscribeEvent
         public static void onCamera(net.minecraftforge.client.event.ViewportEvent.ComputeCameraAngles event) {
             DreamScene.camera(event);
+            CrossSceneView.angles(event);
+        }
+
+        @SubscribeEvent
+        public static void onFov(net.minecraftforge.client.event.ViewportEvent.ComputeFov event) {
+            CrossSceneView.fov(event);
+        }
+
+        /** The Golden Cross's scene: both players in their own poses. */
+        @SubscribeEvent
+        public static void onRenderPlayer(net.minecraftforge.client.event.RenderPlayerEvent.Pre event) {
+            CrossSceneRenderer.onRender(event);
         }
 
         @SubscribeEvent
         public static void onHand(net.minecraftforge.client.event.RenderHandEvent event) {
-            if (DreamScene.active()) event.setCanceled(true);
+            if (DreamScene.active() || CrossSceneView.watching()) event.setCanceled(true);
         }
 
         @SubscribeEvent
@@ -175,6 +208,7 @@ public final class ClientEvents {
             HolyQuestHud.tick();
             DreamScene.tick(mc);
             PantheonHud.tick(mc);
+            CrossSceneView.tick(mc);
             if (mc.player != null && !mc.isPaused()) {
                 ClientPower.tick();
                 ClientCooldowns.tick();
@@ -188,7 +222,9 @@ public final class ClientEvents {
             ShatterOverlay.clear();
             HolyLight.clear();
             HolyQuestHud.clear();
+            com.mythicweapons.Rank.clearClient();
             DreamScene.clear();
+            CrossSceneView.clear();
             PantheonHud.clear();
             BloodHearts.clear();
             BloodCharges.clear();
@@ -200,6 +236,10 @@ public final class ClientEvents {
         /** The Power bar takes the experience bar's place while a mythic weapon is held. */
         @SubscribeEvent
         public static void onOverlay(RenderGuiOverlayEvent.Pre event) {
+            if (CrossSceneView.watching() && !event.getOverlay().id().getPath().equals("cross_scene")) {
+                event.setCanceled(true);
+                return;
+            }
             if (DreamScene.active() && event.getOverlay().id().getNamespace().equals("minecraft")) {
                 event.setCanceled(true); // a cutscene: no hotbar, hearts, crosshair
                 return;

@@ -32,6 +32,14 @@ public final class ModItems {
     public static final RegistryObject<Item> BLOOD_POTION =ITEMS.register("blood_potion", com.mythicweapons.item.BloodPotionItem::new);
     public static final RegistryObject<Item> BLOOD_CANDLE = ITEMS.register("blood_candle", com.mythicweapons.item.BloodCandleItem::new);
     public static final RegistryObject<Item> BLOOD_ALTAR_MANUAL = ITEMS.register("blood_altar_manual", com.mythicweapons.item.BloodManualItem::new);
+    /** Holy Water, small, medium and large. */
+    public static final java.util.List<RegistryObject<Item>> HOLY_WATER = java.util.stream.Stream.of(com.mythicweapons.item.HolyWaterItem.Size.values())
+            .map(size -> ITEMS.<Item>register("holy_water_" + size.name().toLowerCase(java.util.Locale.ROOT), () -> new com.mythicweapons.item.HolyWaterItem(size))).toList();
+    /** The crosses: wooden, silver, golden. */
+    public static final java.util.List<RegistryObject<Item>> CROSSES = java.util.stream.Stream.of(com.mythicweapons.item.CrossItem.Kind.values())
+            .map(kind -> ITEMS.<Item>register(kind.name().toLowerCase(java.util.Locale.ROOT) + "_cross", () -> new com.mythicweapons.item.CrossItem(kind))).toList();
+    /** Alyg's cloth, for his order. */
+    public static final RegistryObject<Item> BLINDFOLD = ITEMS.register("blindfold", com.mythicweapons.item.BlindfoldItem::new);
     public static final RegistryObject<Item> BLOOD_COMPASS = ITEMS.register("blood_compass", com.mythicweapons.item.BloodCompassItem::new);
     public static final RegistryObject<Item> HEART_JAR =ITEMS.register("heart_jar", () -> new com.mythicweapons.item.HeartJarItem(false));
     public static final RegistryObject<Item> HEART_JAR_FILLED = ITEMS.register("heart_jar_filled", () -> new com.mythicweapons.item.HeartJarItem(true));
@@ -77,7 +85,11 @@ public final class ModItems {
             })
             .build());
 
-    /** The Inquisitors: the Pantheon's statues. */
+    public static Item goldenCross() {
+        return CROSSES.get(com.mythicweapons.item.CrossItem.Kind.GOLDEN.ordinal()).get();
+    }
+
+    /** The Inquisitors: the Pantheon's statues, the holy water and the crosses. */
     public static final RegistryObject<CreativeModeTab> INQUISITOR_TAB = TABS.register("inquisitors", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.mythicweapons.inquisitors"))
             .withTabsBefore(new net.minecraft.resources.ResourceLocation(MythicWeapons.MOD_ID, "blood"))
@@ -85,6 +97,9 @@ public final class ModItems {
             .displayItems((params, out) -> {
                 if (!shown()) return;
                 for (var statue : PantheonBlocks.STATUE_ITEMS) out.accept(statue.get());
+                for (var water : HOLY_WATER) out.accept(water.get());
+                for (var cross : CROSSES) out.accept(cross.get());
+                out.accept(BLINDFOLD.get());
             })
             .build());
 

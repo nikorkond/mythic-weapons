@@ -55,7 +55,8 @@ public final class EventCommand {
                 // the Pantheon gods' orders, for testing: from the beginning, or the current ones are done
                 .then(Commands.literal("holy")
                         .then(Commands.literal("reset").executes(ctx -> holy(ctx.getSource(), true)))
-                        .then(Commands.literal("done").executes(ctx -> holy(ctx.getSource(), false))))
+                        .then(Commands.literal("done").executes(ctx -> holy(ctx.getSource(), false)))
+                        .then(rank()))
                 // kids mode: whoever the ring demands dead keeps their items (KidsMode)
                 .then(Commands.literal("kidsmode")
                         .executes(ctx -> kidsMode(ctx.getSource(), null))
@@ -66,6 +67,11 @@ public final class EventCommand {
                                 .executes(ctx -> bloodRing(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ctx -> bloodRing(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
+                        // the Golden Cross's scene: with nobody, only to see it, or on a player for real (it takes half of their health)
+                        .then(Commands.literal("event:cross")
+                                .executes(ctx -> cross(ctx.getSource(), null))
+                                .then(Commands.argument("victim", EntityArgument.player())
+                                        .executes(ctx -> cross(ctx.getSource(), EntityArgument.getPlayer(ctx, "victim")))))
                         // the prophecy, at their next sleep: a dream of THE HOLY, then the Pantheon's coordinates on the screen for 20 s
                         .then(Commands.literal("event:prophecy")
                                 .then(Commands.argument("pantheon", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
@@ -77,6 +83,32 @@ public final class EventCommand {
                                 .executes(ctx -> purge(ctx.getSource(), ctx.getSource().getPlayerOrException(), ctx.getSource().getPlayerOrException()))
                                 .then(Commands.argument("victim", EntityArgument.player())
                                         .executes(ctx -> purge(ctx.getSource(), ctx.getSource().getPlayerOrException(), EntityArgument.getPlayer(ctx, "victim")))))));
+    }
+
+    /** holy rank <rank> [player]: exactly this rank, with its reward (Rank). */
+    private static com.mojang.brigadier.builder.LiteralArgumentBuilder<CommandSourceStack> rank() {
+        var command = Commands.literal("rank");
+        for (Rank rank : Rank.values()) {
+            command.then(Commands.literal(rank.id())
+                    .executes(ctx -> rank(ctx.getSource(), ctx.getSource().getPlayerOrException(), rank))
+                    .then(Commands.argument("player", EntityArgument.player()).executes(ctx -> rank(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), rank))));
+        }
+        return command;
+    }
+
+    private static int rank(CommandSourceStack src, ServerPlayer p, Rank rank) {
+        Rank.set(p, rank);
+        src.sendSuccess(() -> Component.translatable("message.mythicweapons.rank.set", p.getGameProfile().getName(), rank.title()), true);
+        return 1;
+    }
+
+    private static int cross(CommandSourceStack src, ServerPlayer victim) throws CommandSyntaxException {
+        ServerPlayer p = src.getPlayerOrException();
+        if (!p.getMainHandItem().is(ModItems.goldenCross())) {
+            src.sendFailure(Component.translatable("message.mythicweapons.cross.need"));
+            return 0;
+        }
+        return victim != p && CrossScene.start(p, victim) ? 1 : 0;
     }
 
     private static int prophecy(CommandSourceStack src, ServerPlayer p, net.minecraft.core.BlockPos pantheon) {

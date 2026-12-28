@@ -182,17 +182,17 @@ function lantern(x, y, z, colour = stonePx) {
   ];
 }
 
-/** The Minecraft bowl as a held item (its sprite one pixel thick) in white stone: middle at x, bottom at y, front at z, k per pixel. */
+/** The Minecraft bowl as a held item (its sprite one pixel thick), in white stone or its own colours: middle at x, bottom at y, front at z, k per pixel. */
 const BOWL = ['. . . 3f2b0b 3f2b0b 3f2b0b 3f2b0b 3f2b0b 3f2b0b . . .', '. 3f2b0b 3f2b0b 533909 714f0f 714f0f 714f0f 533909 533909 3f2b0b 3f2b0b .',
   '3f2b0b 533909 43300b 43300b 43300b 533909 533909 533909 43300b 43300b 533909 1f1502', '3f2b0b 3a2706 3a2706 43300b 43300b 43300b 43300b 43300b 43300b 3a2706 3a2706 1f1502',
   '3f2b0b 714f0f 533909 3a2706 3a2706 3a2706 3a2706 3a2706 3a2706 533909 533909 1f1502', '. 302109 714f0f 714f0f 714f0f 714f0f 714f0f 714f0f 714f0f 533909 1f1502 .',
   '. . 1f1502 1f1502 533909 714f0f 714f0f 533909 1f1502 1f1502 . .', '. . . . 1f1502 1f1502 1f1502 1f1502 . . . .'].map((r) => r.split(' '));
-function bowl(x, y, z, k) {
+function bowl(x, y, z, k, own = false) {
   const parts = [], dark = hex('#857d73'), light = hex('#fffdf9');
   BOWL.forEach((row, j) => row.forEach((c, i) => {
     if (c === '.') return;
     const [r, g, b] = hex('#' + c), t = Math.max(0, Math.min(1, (0.299 * r + 0.587 * g + 0.114 * b - 22) / 60));
-    const px = dark.map((d, n) => Math.round(d + (light[n] - d) * t));
+    const px = own ? hex('#' + c) : dark.map((d, n) => Math.round(d + (light[n] - d) * t));
     const right = x + (6 - i) * k, top = y + (BOWL.length - j) * k; // the sprite's left is the statue's right (+x)
     parts.push(P('quartz', [right - k, top - k, z], [right, top, z + k], Object.assign(() => px, { res: () => [1, 1] })));
   }));
@@ -413,6 +413,7 @@ if (!ONE) {
   const held = {
     kairos: ['kairos_scales', SCALES.map(([mat, from, to]) => ({ mat: mat === 'carved' ? 'brass' : 'gold', from, to }))],
     xiuhtecuhtli: ['xiuhtecuhtli_lantern', lantern(6, 19.8, -7.5, ownPx).map(([mat, from, to, sample]) => ({ mat, from, to, sample }))],
+    nestis: ['nestis_bowl', bowl(0, 17.6, -11.4, 0.9, true).map(([mat, from, to, sample]) => ({ mat, from, to, sample }))],
   };
   for (const [god, [name, boxes]] of Object.entries(held)) {
     write(`textures/entity/${god}.png`, png(64, 64, Buffer.from(readPng(path.join(SKINS, `${god}.png`)).px.flat())));
@@ -420,6 +421,7 @@ if (!ONE) {
     write(`statues/${name}.json`, `{"texture_size": ${m.size}, "quads": [\n${m.quads.map((q) => JSON.stringify(q)).join(',\n')}\n]}\n`);
     write(`textures/entity/statue/${name}.png`, m.texture);
   }
+  write('textures/entity/alyg.png', png(64, 64, Buffer.from(readPng(path.join(SKINS, 'alyg.png')).px.flat()))); // he holds an item, the blindfold (gen-blindfold.mjs)
   // the block itself is invisible (StatueRenderer draws it): only the particles' texture
   write('models/block/god_statue.json', { textures: { particle: 'minecraft:block/quartz_block_side' } });
   for (const god of ORDER) {

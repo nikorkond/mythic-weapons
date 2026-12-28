@@ -10,7 +10,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** The mod's network channel: the player's Power, cooldowns and Blood Ring state to the client; the Blood Ring ability to the server. */
 public final class ModNetwork {
-    private static final String VERSION = "6";
+    private static final String VERSION = "7";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MythicWeapons.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -45,6 +45,27 @@ public final class ModNetwork {
                 .decoder(PantheonPacket::decode)
                 .consumerMainThread(PantheonPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(CrossScenePacket.class, 6, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(CrossScenePacket::encode)
+                .decoder(CrossScenePacket::decode)
+                .consumerMainThread(CrossScenePacket::handle)
+                .add();
+        CHANNEL.messageBuilder(RankPacket.class, 7, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(RankPacket::encode)
+                .decoder(RankPacket::decode)
+                .consumerMainThread(RankPacket::handle)
+                .add();
+    }
+
+    /** The Inquisitors' ranks: to this player, or to everyone (null). */
+    public static void sendRanks(@javax.annotation.Nullable ServerPlayer player, RankPacket packet) {
+        CHANNEL.send(player == null ? PacketDistributor.ALL.noArg() : PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    /** The Golden Cross's scene: to the two in it and whoever sees them. */
+    public static void sendCrossScene(ServerPlayer attacker, @javax.annotation.Nullable ServerPlayer victim, CrossScenePacket packet) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> attacker), packet);
+        if (victim != null) CHANNEL.send(PacketDistributor.PLAYER.with(() -> victim), packet); // twice does no harm
     }
 
     /** After the prophecy: the Pantheon's coordinates on this player's screen. */

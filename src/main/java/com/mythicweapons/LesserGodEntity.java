@@ -27,9 +27,22 @@ public class LesserGodEntity extends GodEntity {
         return LesserGod.values()[entityData.get(GOD)];
     }
 
-    /** Turned the way his yaw says (to his structure), not to you. */
+    /** Not greeting you yet: turned the way his yaw says (to his structure); Alyg sits and waits in the dark. */
     public boolean watching() {
         return entityData.get(WATCHING);
+    }
+
+    private int turned;
+
+    /** Ticks since he turned to you, or since he appeared (client/GodPoses). */
+    public int poseTime() {
+        return tickCount - turned;
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (WATCHING.equals(key)) turned = tickCount;
     }
 
     void be(LesserGod god, boolean watching) {

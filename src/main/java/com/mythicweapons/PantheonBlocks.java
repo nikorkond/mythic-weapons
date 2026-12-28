@@ -37,6 +37,12 @@ public final class PantheonBlocks {
             () -> BlockEntityType.Builder.of(StatueBlockEntity::new, THE_HOLY.get(), XIUHTECUHTLI.get(), NESTIS.get(),
                     KAIROS.get(), ALYG.get()).build(null));
 
+    /** A cauldron with Holy Water, or with water waiting for the rite (HolyRite). It has no item: a cauldron becomes one. */
+    public static final RegistryObject<Block> CAULDRON = ModBlocks.BLOCKS.register("holy_cauldron", com.mythicweapons.block.HolyCauldronBlock::new);
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<BlockEntityType<com.mythicweapons.block.HolyCauldronBlockEntity>> CAULDRON_ENTITY = ModBlocks.BLOCK_ENTITIES.register("holy_cauldron",
+            () -> BlockEntityType.Builder.of(com.mythicweapons.block.HolyCauldronBlockEntity::new, CAULDRON.get()).build(null));
+
     private static RegistryObject<Block> statue(String god, Supplier<Block> make) {
         RegistryObject<Block> block = ModBlocks.BLOCKS.register(god + "_statue", make);
         STATUE_ITEMS.add(ModItems.ITEMS.register(god + "_statue", () -> new StatueItem(block.get())));
