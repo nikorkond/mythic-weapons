@@ -178,14 +178,16 @@ public final class BloodRingPower {
     }
 
     /** The Purge altar's blocks: only during the Purge, from mobs its wearer kills, 10% for a bone, 5% for the heart (looting does not help). */
-    private static final float BONE_DROP_CHANCE = 0.10f, HEART_DROP_CHANCE = 0.05f;
+    private static final float BONE_DROP_CHANCE = 0.20f, HEART_DROP_CHANCE = 0.10f;
 
     @SubscribeEvent
     public static void onDrops(net.minecraftforge.event.entity.living.LivingDropsEvent event) {
         net.minecraft.world.entity.LivingEntity dead = event.getEntity();
         if (dead instanceof net.minecraft.world.entity.player.Player) return;
-        if (!(event.getSource().getEntity() instanceof ServerPlayer p) || !BloodRingEvent.wearsRing(p)) return;
-        if (!Purge.active() || !Purge.isWearer(p)) return; // only while this player's Purge lasts
+        if (!(event.getSource().getEntity() instanceof ServerPlayer p)) return;
+        // the natural blood moon (BloodMoon): anyone; the Purge's: its wearer (Purge or trial), and the vessels
+        boolean natural = BloodMoon.up(p.getServer().overworld());
+        if (!natural && !(Purge.active() && (Purge.isWearer(p) || Vessel.is(p)))) return;
         var random = p.getRandom();
         for (var item : java.util.List.of(RitualBlocks.SACRIFICIAL_BONE_ITEM, RitualBlocks.BLOOD_HEART_ITEM)) {
             float chance = item == RitualBlocks.SACRIFICIAL_BONE_ITEM ? BONE_DROP_CHANCE : HEART_DROP_CHANCE;

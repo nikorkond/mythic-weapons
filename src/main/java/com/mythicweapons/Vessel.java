@@ -98,6 +98,10 @@ public final class Vessel {
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p) || p.tickCount % 20 != 0) return;
         if (!FalseGod.escaped(p) || !p.isAlive() || p.isSpectator() || p.isCreative()) return;
+        // the blood moon (every 20th night, or the Purge's) quickens the vessel: Speed I while it is up
+        if (BloodMoon.up(p.getServer().overworld()) || Purge.active()) {
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 60, 0, true, false, true));
+        }
         CompoundTag data = p.getPersistentData();
         boolean changed = false;
         int save = data.getInt(KEY_SAVE);
@@ -138,6 +142,13 @@ public final class Vessel {
     public static void onStartEating(net.minecraftforge.event.entity.living.LivingEntityUseItemEvent.Start event) {
         if (!(event.getEntity() instanceof Player p) || !is(p)) return;
         var stack = event.getItem();
+        // no ordinary potions either: only the Blood Ritual Table's (BloodPotionItem)
+        if (stack.getItem() instanceof net.minecraft.world.item.PotionItem && !(stack.getItem() instanceof com.mythicweapons.item.BloodPotionItem)) {
+            event.setCanceled(true);
+            if (p instanceof ServerPlayer sp) sp.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.mythicweapons.vessel.potion")
+                    .withStyle(s -> s.withColor(com.mythicweapons.item.BloodRingItem.BLOOD_RED).withItalic(true)), true);
+            return;
+        }
         if (!stack.isEdible() || allowedFood(stack)) return;
         event.setCanceled(true);
         refuse(p);

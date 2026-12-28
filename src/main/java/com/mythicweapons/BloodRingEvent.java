@@ -266,7 +266,7 @@ public final class BloodRingEvent {
         board.addPlayerToTeam(ring.getStringUUID(), team);
     }
 
-    /** Nothing can be built or broken on the Blood Sea (not even in creative), and no buckets. */
+    /** Nothing can be built or broken on the Blood Sea or THE HOLY's sea (not even in creative), and no buckets. */
     @net.minecraftforge.eventbus.api.SubscribeEvent
     public static void onBreak(net.minecraftforge.event.level.BlockEvent.BreakEvent event) {
         if (onBloodSea(event.getLevel())) event.setCanceled(true);
@@ -283,7 +283,7 @@ public final class BloodRingEvent {
     }
 
     private static boolean onBloodSea(net.minecraft.world.level.LevelAccessor level) {
-        return level instanceof net.minecraft.world.level.Level l && l.dimension() == BLOOD_SEA;
+        return level instanceof net.minecraft.world.level.Level l && (l.dimension() == BLOOD_SEA || l.dimension() == HolyRealm.HOLY_SEA);
     }
 
     private static net.minecraft.world.entity.item.ItemEntity findRing(net.minecraft.server.level.ServerLevel sea) {

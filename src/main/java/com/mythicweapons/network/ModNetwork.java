@@ -10,7 +10,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** The mod's network channel: the player's Power, cooldowns and Blood Ring state to the client; the Blood Ring ability to the server. */
 public final class ModNetwork {
-    private static final String VERSION = "5";
+    private static final String VERSION = "6";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MythicWeapons.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -35,6 +35,26 @@ public final class ModNetwork {
                 .decoder(BloodAbilityPacket::decode)
                 .consumerMainThread(BloodAbilityPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(AltarClickPacket.class, 4, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(AltarClickPacket::encode)
+                .decoder(AltarClickPacket::decode)
+                .consumerMainThread(AltarClickPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(PantheonPacket.class, 5, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(PantheonPacket::encode)
+                .decoder(PantheonPacket::decode)
+                .consumerMainThread(PantheonPacket::handle)
+                .add();
+    }
+
+    /** After the prophecy: the Pantheon's coordinates on this player's screen. */
+    public static void sendPantheon(ServerPlayer player, net.minecraft.core.BlockPos at, int ticks) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new PantheonPacket(at, ticks));
+    }
+
+    /** A blood altar's sign clicked: -1 / +1 an arrow, 0 the potion. */
+    public static void sendAltarClick(net.minecraft.core.BlockPos heart, int action) {
+        CHANNEL.sendToServer(new AltarClickPacket(heart, action));
     }
 
     /** Blood Ring: the empty-hand right click, to the server. */

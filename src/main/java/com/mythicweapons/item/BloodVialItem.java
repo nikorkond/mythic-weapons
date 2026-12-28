@@ -22,11 +22,11 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
 /**
- * A Blood Vial: the blood of a ring wearer slain during the Purge, for whoever killed them. 20 sips (NBT Uses, no tag =
+ * A Blood Vial: the blood of a ring wearer slain during the Purge, for whoever killed them. 7 sips (NBT Uses, no tag =
  * full); each gives Strength IV for 1.5 minutes. The last one leaves an empty glass bottle.
  */
 public class BloodVialItem extends Item {
-    public static final int MAX_USES = 20;
+    public static final int MAX_USES = 7;
     private static final int STRENGTH_TICKS = 90 * 20, STRENGTH_AMPLIFIER = 3;
 
     public BloodVialItem() {
@@ -39,8 +39,15 @@ public class BloodVialItem extends Item {
         return stack;
     }
 
+    /** A vial with only some sips (the altar trial's: 1). */
+    public static ItemStack filled(int uses) {
+        ItemStack stack = filled();
+        stack.getOrCreateTag().putInt("Uses", Math.max(1, Math.min(MAX_USES, uses)));
+        return stack;
+    }
+
     public static int uses(ItemStack stack) {
-        return stack.hasTag() && stack.getTag().contains("Uses") ? stack.getTag().getInt("Uses") : MAX_USES;
+        return stack.hasTag() && stack.getTag().contains("Uses") ? Math.min(MAX_USES, stack.getTag().getInt("Uses")) : MAX_USES; // vials from when it was 20 hold 7 at most
     }
 
     @Override

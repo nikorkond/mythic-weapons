@@ -85,6 +85,23 @@ An operator starts the event with `/mythicweapons run event:blood_ring [player]`
 - The ring speaks to its wearer when it matters, and a diary of its last wearer waits near home. It is not written in plain letters.
 - **Kids mode:** `/mythicweapons kidsmode on|off` (operators; game rule `mythicweaponsKidsMode`). A player killed because the ring demands it keeps their inventory and experience for that death.
 
+### Blood altar and blood moon
+
+- **Blood moon:** every 20th night the moon turns red. Nobody can sleep through it, and a player who dies drops their head. The **Compass of the Blood Moon** (a compass with 4 Blood of Prey around it) counts the nights that are left.
+- **Blood of Prey:** whoever has the ring's blood fills glass bottles with it. It is the base of the mod's own brews.
+- **Blood altar:** for the one who carries what the ring leaves behind. It makes short potions (20 s), the only ones they can drink. The **Blood Candle** begins the trial that makes the altar stronger.
+- **Potion of Fury (I and II, also as a splash potion):** brewed in an ordinary brewing stand from Blood of Prey. Great strength, but it blinds you.
+
+## The Pantheon
+
+The other side: a main god, **THE HOLY**, and four lesser gods. The mod has their statues to build with (creative mode; they cannot be broken in survival). The gods speak in riddles and give orders, which show as quest panels on the left of the screen (the O key hides them).
+
+![Statues of the gods](preview/statues.png)
+
+- **The prophecy:** `/mythicweapons run event:prophecy <x y z> [player]` (operators). The next time that player goes to bed, they have a dream, and wake up knowing where the Pantheon is.
+- Right click a statue to talk to the god. Three of them answer so far: **THE HOLY**, **Kairos** (the scales) and **Xiuhtecuhtli** (fire). Nestis and Alyg are still silent, and there are no rewards yet.
+- Operators can start a meeting with `/mythicweapons run event:kairos [player]` or `event:xiuhtecuhtli`, and test the orders with `/mythicweapons holy <reset|done>`.
+
 None of the mod's items show up in **Just Enough Items** (JEI), so they cannot be looked up there. JEI is not required.
 
 ## Development
@@ -104,6 +121,8 @@ To test a tier without collecting kills: `/give @s mythicweapons:storm_hammer{My
 ## Credits
 
 The look of the **Void Edge** is inspired by artwork of a dark longsword with a glowing violet fuller and a violet gem in the cross guard (author unknown). Earlier versions are kept in `tools/gen-models.mjs` (`VOID_STYLE`): `longsword`, inspired by a fan render of a glowing violet longsword; `crystal`, inspired by "Enderwalk" by ALISHMII; and `ring`, inspired by "VOID" by VIK CLEO NATURIN. The models and textures in this mod are our own pixel-art versions, not copies of the artworks.
+
+The statues and the gods are based on player skins from NameMC (authors unknown). If one of them is yours, open an issue and you will be credited, or the skin will be removed.
 
 ## License
 

@@ -23,3 +23,6 @@ run
 
 # Files from Forge MDK
 forge*changelog.txt
+
+# skins of other authors, only for the local statue generator
+/tools/skins/

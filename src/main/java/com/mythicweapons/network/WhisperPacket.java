@@ -13,7 +13,10 @@ import net.minecraftforge.network.NetworkEvent;
  * {@code line} -1 shows the question in the middle for {@code lines} ticks (0 hides it), -2 shows "Wrong choice", -3 breaks the screen (the ring is on),
  * -4 sets how many health points of absorption are the Blood Ring's blood hearts, -5 the blood charges (0-10),
  * -6 whether the Purge (blood moon) is on, -7 the False God's line {@code lines} (0 clears it),
- * -11 a Blood Ring hint (RingHints.key(lines)) scattered over the screen like the whispers.
+ * -11 a Blood Ring hint (RingHints.key(lines)) scattered over the screen like the whispers,
+ * -12 the white light of THE HOLY, all white after {@code lines} ticks (client/HolyLight),
+ * -13 his line {@code lines} (0 clears it), -14 a god's quest panel: quest * 1000 + count (client/HolyQuestHud),
+ * -15 the prophecy's cutscene {@code lines}: 1 falling asleep, 2 waking up (client/DreamScene).
  */
 public record WhisperPacket(int line, int lines) {
     public void encode(FriendlyByteBuf buf) {
@@ -40,6 +43,10 @@ public record WhisperPacket(int line, int lines) {
             else if (line == -9) com.mythicweapons.client.CorruptedHeart.frenzy(lines);
             else if (line == -10) com.mythicweapons.client.CorruptedHeart.look(lines);
             else if (line == -11) com.mythicweapons.client.WhisperOverlay.hint(com.mythicweapons.RingHints.key(lines));
+            else if (line == -12) com.mythicweapons.client.HolyLight.start(lines);
+            else if (line == -13) com.mythicweapons.client.GodSpeech.sayHoly(lines);
+            else if (line == -14) com.mythicweapons.client.HolyQuestHud.set(lines);
+            else if (line == -15) com.mythicweapons.client.DreamScene.start(lines);
             else com.mythicweapons.client.WhisperOverlay.whisper(line, lines);
         });
         ctx.get().setPacketHandled(true);

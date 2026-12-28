@@ -27,25 +27,62 @@ public final class ModItems {
 
     public static final RegistryObject<Item> BLOOD_RING = ITEMS.register("blood_ring", BloodRingItem::new);
     public static final RegistryObject<Item> BLOOD_VIAL = ITEMS.register("blood_vial", com.mythicweapons.item.BloodVialItem::new);
-    public static final RegistryObject<Item> HEART_JAR = ITEMS.register("heart_jar", () -> new com.mythicweapons.item.HeartJarItem(false));
+    public static final RegistryObject<Item> BLOOD_OF_PREY = ITEMS.register("blood_of_prey", com.mythicweapons.item.BloodOfPreyItem::new);
+    public static final RegistryObject<Item> FURY_POTION = ITEMS.register("fury_potion", com.mythicweapons.item.FuryPotionItem::new);
+    public static final RegistryObject<Item> BLOOD_POTION =ITEMS.register("blood_potion", com.mythicweapons.item.BloodPotionItem::new);
+    public static final RegistryObject<Item> BLOOD_CANDLE = ITEMS.register("blood_candle", com.mythicweapons.item.BloodCandleItem::new);
+    public static final RegistryObject<Item> BLOOD_COMPASS = ITEMS.register("blood_compass", com.mythicweapons.item.BloodCompassItem::new);
+    public static final RegistryObject<Item> HEART_JAR =ITEMS.register("heart_jar", () -> new com.mythicweapons.item.HeartJarItem(false));
     public static final RegistryObject<Item> HEART_JAR_FILLED = ITEMS.register("heart_jar_filled", () -> new com.mythicweapons.item.HeartJarItem(true));
 
 
+    /** Only the owner sees the mod's tabs (client/CreativeAccess): empty, the game hides a tab. */
+    private static boolean shown() {
+        return net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient() && com.mythicweapons.client.CreativeAccess.allowed();
+    }
+
+    /** The mythic weapons and their altars. */
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.mythicweapons"))
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(() -> new ItemStack(VOID_EDGE.get()))
             .displayItems((params, out) -> {
+                if (!shown()) return;
                 out.accept(ROOTSPEAR.get());
                 out.accept(CRIMSON_CLEAVER.get());
                 out.accept(VOID_EDGE.get());
                 out.accept(STORM_HAMMER.get());
+                for (var altar : ModBlocks.ALTAR_ITEMS) out.accept(altar.get());
+            })
+            .build());
+
+    /** Everything of the Blood Ring: the ring, the vessel's things, the blood altar and the blood moon. */
+    public static final RegistryObject<CreativeModeTab> BLOOD_TAB = TABS.register("blood", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.mythicweapons.blood"))
+            .withTabsBefore(new net.minecraft.resources.ResourceLocation(MythicWeapons.MOD_ID, "main"))
+            .icon(() -> new ItemStack(BLOOD_RING.get()))
+            .displayItems((params, out) -> {
+                if (!shown()) return;
                 out.accept(BLOOD_RING.get());
                 out.accept(com.mythicweapons.item.BloodVialItem.filled());
+                out.accept(BLOOD_OF_PREY.get());
+                out.accept(BLOOD_CANDLE.get());
+                out.accept(BLOOD_COMPASS.get());
+                out.accept(FURY_POTION.get());
                 out.accept(HEART_JAR.get());
                 out.accept(RitualBlocks.SACRIFICIAL_BONE_ITEM.get());
                 out.accept(RitualBlocks.BLOOD_HEART_ITEM.get());
-                for (var altar : ModBlocks.ALTAR_ITEMS) out.accept(altar.get());
+            })
+            .build());
+
+    /** The Inquisitors: the Pantheon's statues. */
+    public static final RegistryObject<CreativeModeTab> INQUISITOR_TAB = TABS.register("inquisitors", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.mythicweapons.inquisitors"))
+            .withTabsBefore(new net.minecraft.resources.ResourceLocation(MythicWeapons.MOD_ID, "blood"))
+            .icon(() -> new ItemStack(PantheonBlocks.THE_HOLY.get()))
+            .displayItems((params, out) -> {
+                if (!shown()) return;
+                for (var statue : PantheonBlocks.STATUE_ITEMS) out.accept(statue.get());
             })
             .build());
 

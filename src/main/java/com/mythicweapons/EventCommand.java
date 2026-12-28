@@ -25,6 +25,14 @@ public final class EventCommand {
     }
 
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        // meeting a lesser god, as if they had clicked his statue for the first time: run event:kairos, event:xiuhtecuhtli
+        for (LesserGod god : LesserGod.values()) {
+            dispatcher.register(Commands.literal(MythicWeapons.MOD_ID).requires(src -> src.hasPermission(2)).then(Commands.literal("run")
+                    .then(Commands.literal("event:" + god.id)
+                            .executes(ctx -> meet(ctx.getSource(), ctx.getSource().getPlayerOrException(), god))
+                            .then(Commands.argument("player", EntityArgument.player())
+                                    .executes(ctx -> meet(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), god))))));
+        }
         dispatcher.register(Commands.literal(MythicWeapons.MOD_ID)
                 .requires(src -> src.hasPermission(2))
                 // the last wearer's diary (given with the ring), to read it without the event
@@ -32,6 +40,22 @@ public final class EventCommand {
                     ctx.getSource().getPlayerOrException().getInventory().placeItemBackInInventory(RingHints.diary());
                     return 1;
                 }))
+                // the False God's orders, for testing: give order 1-3 now, or count the current one as done
+                .then(Commands.literal("quest")
+                        .then(Commands.argument("order", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 3))
+                                .executes(ctx -> quest(ctx.getSource(), ctx.getSource().getPlayerOrException(),
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "order")))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(ctx -> quest(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"),
+                                                com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "order")))))
+                        .then(Commands.literal("done")
+                                .executes(ctx -> quest(ctx.getSource(), ctx.getSource().getPlayerOrException(), 0))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(ctx -> quest(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), 0)))))
+                // the Pantheon gods' orders, for testing: from the beginning, or the current ones are done
+                .then(Commands.literal("holy")
+                        .then(Commands.literal("reset").executes(ctx -> holy(ctx.getSource(), true)))
+                        .then(Commands.literal("done").executes(ctx -> holy(ctx.getSource(), false))))
                 // kids mode: whoever the ring demands dead keeps their items (KidsMode)
                 .then(Commands.literal("kidsmode")
                         .executes(ctx -> kidsMode(ctx.getSource(), null))
@@ -42,11 +66,59 @@ public final class EventCommand {
                                 .executes(ctx -> bloodRing(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ctx -> bloodRing(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
+                        // the prophecy, at their next sleep: a dream of THE HOLY, then the Pantheon's coordinates on the screen for 20 s
+                        .then(Commands.literal("event:prophecy")
+                                .then(Commands.argument("pantheon", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                                        .executes(ctx -> prophecy(ctx.getSource(), ctx.getSource().getPlayerOrException(), net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(ctx, "pantheon")))
+                                        .then(Commands.argument("player", EntityArgument.player())
+                                                .executes(ctx -> prophecy(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"), net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(ctx, "pantheon"))))))
                         // the Purge for a ring wearer, as if they had killed the given player (themselves if none): for testing alone
                         .then(Commands.literal("event:purge")
                                 .executes(ctx -> purge(ctx.getSource(), ctx.getSource().getPlayerOrException(), ctx.getSource().getPlayerOrException()))
                                 .then(Commands.argument("victim", EntityArgument.player())
                                         .executes(ctx -> purge(ctx.getSource(), ctx.getSource().getPlayerOrException(), EntityArgument.getPlayer(ctx, "victim")))))));
+    }
+
+    private static int prophecy(CommandSourceStack src, ServerPlayer p, net.minecraft.core.BlockPos pantheon) {
+        if (!Prophecy.start(p, pantheon)) {
+            src.sendFailure(Component.translatable("message.mythicweapons.event.prophecy_failed", p.getDisplayName()));
+            return 0;
+        }
+        src.sendSuccess(() -> Component.translatable("message.mythicweapons.event.prophecy_waiting", p.getDisplayName()), true);
+        return 1;
+    }
+
+    private static int meet(CommandSourceStack src, ServerPlayer p, LesserGod god) {
+        if (!GodScene.start(p, god)) {
+            src.sendFailure(Component.translatable("message.mythicweapons.event.meet_failed", p.getDisplayName(), Component.translatable("entity.mythicweapons." + god.id)));
+            return 0;
+        }
+        src.sendSuccess(() -> Component.translatable("message.mythicweapons.event.started", god.id, p.getDisplayName()), true);
+        return 1;
+    }
+
+    private static int holy(CommandSourceStack src, boolean reset) throws CommandSyntaxException {
+        ServerPlayer p = src.getPlayerOrException();
+        if (reset) HolyQuest.reset(p);
+        else if (!HolyQuest.finish(p)) {
+            src.sendFailure(Component.translatable("message.mythicweapons.holy_quest.none"));
+            return 0;
+        }
+        if (reset) src.sendSuccess(() -> Component.translatable("message.mythicweapons.holy_quest.reset"), false);
+        return 1;
+    }
+
+    /** order 1-3: give it; 0: the current one is done. */
+    private static int quest(CommandSourceStack src, ServerPlayer p, int order) {
+        boolean ok = order == 0 ? FalseGod.finishOrder(p) : FalseGod.giveOrder(p, order);
+        if (!ok) {
+            src.sendFailure(Component.translatable(order == 0 ? "message.mythicweapons.quest.no_order" : "message.mythicweapons.quest.no_ring"));
+            return 0;
+        }
+        src.sendSuccess(() -> order == 0
+                ? Component.translatable("message.mythicweapons.quest.done", p.getDisplayName())
+                : Component.translatable("message.mythicweapons.quest.given", order, p.getDisplayName()), true);
+        return 1;
     }
 
     private static int kidsMode(CommandSourceStack src, Boolean value) {

@@ -170,7 +170,13 @@ public final class GodFalls {
             for (int z = z0; z < z0 + 16; z++) {
                 if (!EdgeFlatSource.inside(x, z)) continue;
                 if (!EdgeFlatSource.inside(x + 1, z) || !EdgeFlatSource.inside(x - 1, z)
-                        || !EdgeFlatSource.inside(x, z + 1) || !EdgeFlatSource.inside(x, z - 1)) shore.add(new BlockPos(x, SEA, z));
+                        || !EdgeFlatSource.inside(x, z + 1) || !EdgeFlatSource.inside(x, z - 1)) {
+                    shore.add(new BlockPos(x, SEA, z));
+                    // and the blood already over the edge (stuck there before 1.4.9, when running blood stopped itself)
+                    for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                        if (!EdgeFlatSource.inside(x + d[0], z + d[1])) shore.add(new BlockPos(x + d[0], SEA, z + d[1]));
+                    }
+                }
             }
         }
         if (shore.isEmpty()) return;
@@ -179,6 +185,8 @@ public final class GodFalls {
     }
 
     private static final java.util.List<BlockPos> PENDING_SHORE = new java.util.ArrayList<>();
+    /** When a queued shore block was first found in a chunk not yet fully loaded (server thread only). */
+    private static final Map<BlockPos, Long> SHORE_SINCE = new HashMap<>();
 
     /** After the tick, when the chunks are done: wake the queued shore blood (only in chunks already fully loaded). */
     @SubscribeEvent
@@ -191,11 +199,21 @@ public final class GodFalls {
             todo = new java.util.ArrayList<>(PENDING_SHORE);
             PENDING_SHORE.clear();
         }
-        var fluid = ModFluids.BLOOD.get();
+        long now = sea.getGameTime();
+        java.util.List<BlockPos> later = new java.util.ArrayList<>();
         for (BlockPos at : todo) {
             var chunk = sea.getChunkSource().getChunkNow(at.getX() >> 4, at.getZ() >> 4);
-            if (chunk != null && chunk.getFluidState(at).getType() == fluid) sea.scheduleTick(at, fluid, 1 + (at.getZ() & 7));
+            if (chunk == null) {
+                // not fully loaded yet: try again on a later tick, for up to 10 s
+                long since = SHORE_SINCE.computeIfAbsent(at, k -> now);
+                if (now - since < 200) later.add(at); else SHORE_SINCE.remove(at);
+                continue;
+            }
+            SHORE_SINCE.remove(at);
+            var fluid = chunk.getFluidState(at).getType();
+            if (fluid.isSame(ModFluids.BLOOD.get())) sea.scheduleTick(at, fluid, 1 + (at.getZ() & 7));
         }
+        if (!later.isEmpty()) synchronized (PENDING_SHORE) { PENDING_SHORE.addAll(later); }
     }
 
     /** For the client checks: far from the ring's place (0, 0), so not its rules (camera, whispers). */

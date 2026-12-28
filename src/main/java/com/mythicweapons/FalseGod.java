@@ -256,6 +256,36 @@ public final class FalseGod {
         }
     }
 
+    // ---- for testing: /mythicweapons quest <1|2|3|done> --------------------------------------------------------
+
+    /** Order N right away, as if visit N had just ended (the ring becomes tier II, the order's progress starts from zero). */
+    public static boolean giveOrder(ServerPlayer p, int quest) {
+        ItemStack ring = BloodRingEvent.ringStack(p);
+        if (ring.isEmpty() || quest < QUEST_REVENGE || quest > QUEST_VESSEL) return false;
+        if (BloodRingItem.tier(ring) < 2) BloodRingItem.setTier(ring, 2);
+        var tag = ring.getOrCreateTag();
+        tag.remove(KEY_TARGET);
+        tag.remove(KEY_TARGET_NAME);
+        tag.remove(KEY_OFFERINGS);
+        tag.remove(KEY_VESSEL);
+        order(p, ring, quest);
+        return true;
+    }
+
+    /** The current order counts as done: he calls them at their next death (after order 3: the last visit). */
+    public static boolean finishOrder(ServerPlayer p) {
+        ItemStack ring = BloodRingEvent.ringStack(p);
+        if (ring.isEmpty() || BloodRingItem.tier(ring) != 2) return false;
+        var tag = ring.getOrCreateTag();
+        int quest = tag.getInt(KEY_QUEST);
+        if (quest < QUEST_REVENGE || quest > QUEST_VESSEL) return false;
+        tag.putInt(KEY_QUEST, 0);
+        tag.putBoolean(KEY_CALLED, true);
+        laughAt(p);
+        tell(p, quest == QUEST_REVENGE ? "revenge_done" : quest == QUEST_OFFERINGS ? "offerings_done" : "vessel_done");
+        return true;
+    }
+
     public static final String KEY_ESCAPED = "mythicweapons.escaped";
 
     /** End of the last visit: the ring cracks and is gone, he is out (in them); the title once they are home. */

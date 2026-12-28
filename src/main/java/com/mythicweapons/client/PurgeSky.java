@@ -21,7 +21,7 @@ public final class PurgeSky extends DimensionSpecialEffects.OverworldEffects {
     }
 
     private static boolean on(ClientLevel level) {
-        return active && level != null && level.dimension() == Level.OVERWORLD;
+        return level != null && level.dimension() == Level.OVERWORLD && (active || com.mythicweapons.BloodMoon.up(level));
     }
 
     @Override

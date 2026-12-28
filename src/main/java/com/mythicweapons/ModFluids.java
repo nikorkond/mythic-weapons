@@ -64,7 +64,9 @@ public final class ModFluids {
                 public net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(net.minecraft.world.level.block.state.BlockState state,
                         net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
                         net.minecraft.world.phys.shapes.CollisionContext context) {
-                    if (state.getValue(LEVEL) != 0) return net.minecraft.world.phys.shapes.Shapes.block();
+                    // only for entities: the fluid itself asks with no entity, and a solid shape there stopped it flowing (the falls)
+                    if (state.getValue(LEVEL) != 0) return context instanceof net.minecraft.world.phys.shapes.EntityCollisionContext e && e.getEntity() != null
+                            ? net.minecraft.world.phys.shapes.Shapes.block() : net.minecraft.world.phys.shapes.Shapes.empty();
                     return context.isAbove(SURFACE_SHAPE, pos, true)
                             ? SURFACE_SHAPE : net.minecraft.world.phys.shapes.Shapes.empty();
                 }

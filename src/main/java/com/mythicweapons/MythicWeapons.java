@@ -11,10 +11,13 @@ public final class MythicWeapons {
 
     public MythicWeapons(FMLJavaModLoadingContext context) {
         IEventBus modBus = context.getModEventBus();
+        HolyRealm.init(); // THE HOLY's water (fluid and block) and himself
+        GodScene.init(); // the lesser gods
         ModFluids.FLUID_TYPES.register(modBus); // also puts the blood block into ModBlocks.BLOCKS, so first
         ModFluids.FLUIDS.register(modBus);
         ModEntities.ENTITIES.register(modBus);
         RitualBlocks.init(); // the altar blocks go into ModBlocks.BLOCKS and ModItems.ITEMS
+        PantheonBlocks.init(); // the gods' statues, the same way
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.BLOCK_ENTITIES.register(modBus); // also adds the altars' block items to ModItems.ITEMS
         ModItems.ITEMS.register(modBus);

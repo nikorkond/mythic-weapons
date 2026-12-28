@@ -89,10 +89,28 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
 - **Słoik na serce** (`item/HeartJarItem`, przepis: butelka + 8 gwiazd Netheru): Shift+PPM wyjmuje serce, PPM pełnym wkłada (tylko właściciel), niezniszczalny (`MythicWeaponItem.guardDropped`), mówi w ręce (linie 45–56, czerwone).
 - **Kraniec świata** (`GodFalls`, `EdgeFlatSource`): Krwawe Morze kończy się 4000 bloków od 0 0 (generator `mythicweapons:edge_flat`; stare światy z `minecraft:flat` w level.dat — podmiana generatora przez refleksję w `LevelEvent.Load`), krew spada w pustkę. Naczynie po śmierci trafia na brzeg (x≈3996), tam siedzi bóg; rozmowa → `/falsegod home|stay`. Brzegowa krew budzona w `LevelTickEvent` (nie w `ChunkEvent.Load` — czytanie świata podczas ładowania chunka zawieszało serwer).
 - `dimension_type/blood_sea`: min_y -64, wysokość 320 (od 1.4.7).
-- Pakiet `WhisperPacket` (kody ujemne: -7 kwestia boga, -8 flagi naczynia, -9 szał, -10 przejęcie kamery, -11 podpowiedź pierścienia). Wersja sieci `ModNetwork.VERSION` = "5" (od 1.4.8).
+- Pakiet `WhisperPacket` (kody ujemne: -7 kwestia boga, -8 flagi naczynia, -9 szał, -10 przejęcie kamery, -11 podpowiedź pierścienia). -12 białe światło, -13 kwestia boga Panteonu, -14 panel zadania (numer*1000+licznik), -15 cutscena proroctwa. Wersja sieci `ModNetwork.VERSION` = "6" (od 1.4.9).
 - **Podpowiedzi pierścienia** (1.4.8, `RingHints`): czerwone linie na ekranie (pakiet -11, kod = indeks nazwy*16 + linia, `WhisperOverlay.hint`) i ukryte w czacie do jego otwarcia (`client/QuietChat`, refleksja na `ChatComponent.addMessage` z addedTime w przeszłości); raz na gracza (NBT `mythicweapons.ringHints`), „full” najwyżej co 10 min. **Pamiętnik** (`RingHints.diary`, 10 stron w lang, czcionka `minecraft:alt` = pismo stołu do zaklęć, pl bez ogonków) leży 3–5 bloków od gracza po powrocie na spawn; `/mythicweapons diary` (op) daje go od razu. Pierścień w Krwawym Morzu: `RING_AT` = SURFACE+1.45, kamera patrzy 0.2 pod niego (ustawione przez użytkownika 2026-12-27). Napis o łańcuchach usunięty.
 - **Tryb dla dzieci** (1.4.8, `KidsMode`, gamerule `mythicweaponsKidsMode`, `/mythicweapons kidsmode on|off`): gracz zabity na rozkaz pierścienia (cel zemsty albo ofiara rozpoczynająca Czystkę) zachowuje ekwipunek, Curios (do zwykłego ekwipunku) i XP przy tej śmierci.
 - **JEI** (`JeiHide`, `@JeiPlugin`): żaden przedmiot ani płyn moda nie jest widoczny w Just Enough Items (życzenie użytkownika 2026-12-27). JEI tylko `compileOnly`/`runtimeOnly` w build.gradle, nie jest wymagany.
+
+## Krwawy ołtarz i krwawy księżyc (1.4.9, 2026-12-28)
+
+- `BloodMoon`: co 20. noc sama z siebie (bez snu, zabity gracz upuszcza głowę, naczynie ma Szybkość I); `BloodCompassItem` (kompas + 4 Blood of Prey) odlicza noce.
+- `BloodOfPreyItem`: noszący pierścień/naczynie z pełną krwią napełnia butelki; `BloodVialItem` ma 7 użyć.
+- `BloodAltar` (+ `client/BloodAltarRenderer`, `AltarClickPacket`): stół do potek tylko dla naczynia, potki po 20 s (`BloodPotionItem`); działa po Czystce albo po próbie (`Purge.startTrial`); poziom II: `BloodCandleItem` i 50 mobów.
+- `BloodBrewing` / `FuryPotionItem`: zwykły stojak: Blood of Prey + brodawka + 3× złote jabłko = Furia; + zaklęte jabłko = II (22 s ślepoty); + proch = do rzucania.
+- `client/CreativeAccess`: zakładki kreatywne moda widzi tylko gracz „nikorkon” (i gra deweloperska).
+- Do wyboru wciąż: wygląd tablicy ołtarza A–E (https://claude.ai/artifact/DU78waFAgBvyWqhbwVQVoX).
+
+## Panteon / Inkwizytorzy (1.4.9, 2026-12-28)
+
+- **Posągi** (`PantheonBlocks`, `block/StatueBlock`, `client/StatueRenderer`): THE HOLY 3×3×5, mniejsi 2×2×3; generator `node tools/gen-statues.mjs .` (potrzebuje skinów z `tools/skins`, które są w .gitignore). Panteon buduje użytkownik.
+- **THE HOLY** (`HolyRealm`, wymiar `mythicweapons:holy_sea`, `HolyEntity`, `client/HolyRenderer/HolySky/HolyLight`, tekstury `tools/gen-holy.mjs`): błękitna nieprzezroczysta woda, słońce zasłania twarz, mówi zagadkami (`holy.mythicweapons.line.N`).
+- **Proroctwo** (`Prophecy`, `client/DreamScene/PantheonHud`): `/mythicweapons run event:prophecy <x y z> [gracz]` tylko nastawia; cutscena przy następnym spaniu, potem świat boga i współrzędne przez 20 s.
+- **Mniejsi bogowie** (`LesserGod` = dane i kwestie, `GodScene` = scena, `LesserGodEntity`, `client/LesserGodRenderer`): pierwszy klik w posąg (albo `run event:kairos` / `event:xiuhtecuhtli`) → miejsce na holy_sea (z > 1000, każdy gracz ma własną kopię), bóg tyłem do gracza patrzy na swoją budowlę, potem staje przed graczem, w kolorowym skinie. Budowle: `weight_god` (użytkownika), `fire_god` (tymczasowa z `tools/gen-fire-shrine.mjs`; zapis pod tą nazwą ją zastępuje). Nestis i Alyg jeszcze milczą.
+- **Zadania** (`HolyQuest`, `client/HolyQuestHud`, klawisz O): 1 = 50 zombie, 11 = 20 mobów, które uderzyły pierwsze, 21 = 30 płonących stworzeń. Nagród jeszcze nie ma. Test: `/mythicweapons holy reset|done`.
+- Teksty angielskie proste (bez rzadkich słów).
 
 ## Struktura
 

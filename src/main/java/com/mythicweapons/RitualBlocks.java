@@ -12,15 +12,18 @@ import net.minecraftforge.registries.RegistryObject;
 
 /**
  * The Purge altar's blocks: 8 Sacrificial Bones around a Blood Heart. No recipe: they only drop from mobs killed by
- * the Purge wearer during the Purge: bone 10%, heart 5% (BloodRingPower.onDrops).
+ * the Purge wearer during the Purge: bone 20%, heart 10% (BloodRingPower.onDrops).
  */
 public final class RitualBlocks {
     public static final RegistryObject<Block> SACRIFICIAL_BONE = ModBlocks.BLOCKS.register("sacrificial_bone",
             () -> new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(2f).sound(SoundType.BONE_BLOCK)
                     .requiresCorrectToolForDrops()));
-    public static final RegistryObject<Block> BLOOD_HEART = ModBlocks.BLOCKS.register("blood_heart",
-            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(1.5f).sound(SoundType.HONEY_BLOCK)
-                    .lightLevel(s -> 4)));
+    public static final RegistryObject<Block> BLOOD_HEART = ModBlocks.BLOCKS.register("blood_heart", com.mythicweapons.block.BloodHeartBlock::new);
+    /** Whether the altar around this heart works as a potion table, and its recipe (BloodAltar). */
+    @SuppressWarnings("DataFlowIssue")
+    public static final RegistryObject<net.minecraft.world.level.block.entity.BlockEntityType<com.mythicweapons.block.BloodHeartBlockEntity>> BLOOD_HEART_ENTITY =
+            ModBlocks.BLOCK_ENTITIES.register("blood_heart", () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder
+                    .of(com.mythicweapons.block.BloodHeartBlockEntity::new, BLOOD_HEART.get()).build(null));
 
     public static final RegistryObject<Item> SACRIFICIAL_BONE_ITEM = ModItems.ITEMS.register("sacrificial_bone",
             () -> new LookItem(SACRIFICIAL_BONE.get(), Rarity.UNCOMMON));
