@@ -100,6 +100,7 @@ klucze `ability.mythicweapons.<key>.t1/.t2/.t3`). Poziomy III zaakceptowane prze
 - `BloodOfPreyItem`: noszący pierścień/naczynie z pełną krwią napełnia butelki; `BloodVialItem` ma 7 użyć.
 - `BloodAltar` (+ `client/BloodAltarRenderer`, `AltarClickPacket`): stół do potek tylko dla naczynia, potki po 20 s (`BloodPotionItem`); działa po Czystce albo po próbie (`Purge.startTrial`); poziom II: `BloodCandleItem` i 50 mobów.
 - `BloodBrewing` / `FuryPotionItem`: zwykły stojak: Blood of Prey + brodawka + 3× złote jabłko = Furia; + zaklęte jabłko = II (22 s ślepoty); + proch = do rzucania.
+- **Blood Altar Manual** (1.4.10, 2026-12-28, `item/BloodManualItem`, `client/BloodManualScreen`, tekstury `node tools/gen-manual.mjs .`): książka z obrazkami, 12 stron (ołtarz, budzenie, przepisy, poziom II, Blood of Prey, Blood Vial); przepis: książka + Blood of Prey. Listy potek biorą się same z `BloodAltar.recipes`; teksty `manual.mythicweapons.<strona>.*` — muszą się zmieścić na stronie (132 px), sprawdzać en i pl.
 - `client/CreativeAccess`: zakładki kreatywne moda widzi tylko gracz „nikorkon” (i gra deweloperska).
 - Do wyboru wciąż: wygląd tablicy ołtarza A–E (https://claude.ai/artifact/DU78waFAgBvyWqhbwVQVoX).
 

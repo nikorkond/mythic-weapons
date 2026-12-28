@@ -90,6 +90,10 @@ An operator starts the event with `/mythicweapons run event:blood_ring [player]`
 - **Blood moon:** every 20th night the moon turns red. Nobody can sleep through it, and a player who dies drops their head. The **Compass of the Blood Moon** (a compass with 4 Blood of Prey around it) counts the nights that are left.
 - **Blood of Prey:** whoever has the ring's blood fills glass bottles with it. It is the base of the mod's own brews.
 - **Blood altar:** for the one who carries what the ring leaves behind. It makes short potions (20 s), the only ones they can drink. The **Blood Candle** begins the trial that makes the altar stronger.
+- **Blood Altar Manual:** a picture book about the altar and the bottles of blood: how to build and wake the altar, every potion with its ingredients, tier II, Blood of Prey and the Blood Vial. Crafted from a book and 1 Blood of Prey.
+
+![Blood Altar Manual](preview/blood_manual.png)
+
 - **Potion of Fury (I and II, also as a splash potion):** brewed in an ordinary brewing stand from Blood of Prey. Great strength, but it blinds you.
 
 ## The Pantheon

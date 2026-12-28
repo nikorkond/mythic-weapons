@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "minecraft:book" },
+    { "item": "mythicweapons:blood_of_prey" }
+  ],
+  "result": { "item": "mythicweapons:blood_altar_manual" }
+}

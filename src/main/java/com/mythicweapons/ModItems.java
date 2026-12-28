@@ -31,6 +31,7 @@ public final class ModItems {
     public static final RegistryObject<Item> FURY_POTION = ITEMS.register("fury_potion", com.mythicweapons.item.FuryPotionItem::new);
     public static final RegistryObject<Item> BLOOD_POTION =ITEMS.register("blood_potion", com.mythicweapons.item.BloodPotionItem::new);
     public static final RegistryObject<Item> BLOOD_CANDLE = ITEMS.register("blood_candle", com.mythicweapons.item.BloodCandleItem::new);
+    public static final RegistryObject<Item> BLOOD_ALTAR_MANUAL = ITEMS.register("blood_altar_manual", com.mythicweapons.item.BloodManualItem::new);
     public static final RegistryObject<Item> BLOOD_COMPASS = ITEMS.register("blood_compass", com.mythicweapons.item.BloodCompassItem::new);
     public static final RegistryObject<Item> HEART_JAR =ITEMS.register("heart_jar", () -> new com.mythicweapons.item.HeartJarItem(false));
     public static final RegistryObject<Item> HEART_JAR_FILLED = ITEMS.register("heart_jar_filled", () -> new com.mythicweapons.item.HeartJarItem(true));
@@ -68,6 +69,7 @@ public final class ModItems {
                 out.accept(BLOOD_OF_PREY.get());
                 out.accept(BLOOD_CANDLE.get());
                 out.accept(BLOOD_COMPASS.get());
+                out.accept(BLOOD_ALTAR_MANUAL.get());
                 out.accept(FURY_POTION.get());
                 out.accept(HEART_JAR.get());
                 out.accept(RitualBlocks.SACRIFICIAL_BONE_ITEM.get());

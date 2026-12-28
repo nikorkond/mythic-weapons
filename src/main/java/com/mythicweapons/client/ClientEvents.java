@@ -84,7 +84,8 @@ public final class ClientEvents {
         /** Blood potions take their potion's colour, like vanilla ones (layer 0: the liquid). */
         @SubscribeEvent
         public static void registerItemColors(net.minecraftforge.client.event.RegisterColorHandlersEvent.Item event) {
-            event.register((stack, layer) -> layer == 0 ? net.minecraft.world.item.alchemy.PotionUtils.getColor(stack) : -1,
+            event.register((stack, layer) -> layer == 0 ? net.minecraft.world.item.alchemy.PotionUtils.getColor(
+                            net.minecraft.world.item.alchemy.PotionUtils.getCustomEffects(stack)) : -1, // of its own effects: it has no vanilla potion
                     ModItems.BLOOD_POTION.get());
         }
 
