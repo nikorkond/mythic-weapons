@@ -38,7 +38,7 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod.EventBusSubscriber(modid = MythicWeapons.MOD_ID)
 public final class CrossScene {
-    /** Turned off for now: a hit with the Golden Cross is an ordinary hit, the scene starts only with /mythicweapons run event:cross. */
+    /** Turned off for now: a hit with the Golden Cross is an ordinary hit, the scene starts only with /mw start cross. */
     public static final boolean BY_HIT = false;
 
     /** Ticks: the back hits the ground, the inquisitor lands on them, thrown down again by the collar, the cross goes up, the last blow, the end. */
@@ -91,7 +91,7 @@ public final class CrossScene {
         if (start(p, victim)) event.setCanceled(true);
     }
 
-    /** victim null: nobody is hurt, the inquisitor's own client shows a dummy (/mythicweapons run event:cross). */
+    /** victim null: nobody is hurt, the inquisitor's own client shows a dummy (/mw start cross). */
     public static boolean start(ServerPlayer p, @Nullable ServerPlayer victim) {
         if (of(p) != null || victim != null && of(victim) != null) return false;
         Vec3 dir = victim == null ? p.getLookAngle() : victim.position().subtract(p.position());

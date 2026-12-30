@@ -26,3 +26,6 @@ forge*changelog.txt
 
 # skins of other authors, only for the local statue generator
 /tools/skins/
+
+# the page "Biblia w grze" the menu was made from (contains Minecraft textures)
+/tools/bible-page/

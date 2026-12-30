@@ -55,6 +55,11 @@ public class HolyCauldronBlockEntity extends BlockEntity {
         return (int) (last - start);
     }
 
+    /** How long this rite takes, in ticks. */
+    public int length() {
+        return length;
+    }
+
     /** Which wave of the undead comes now (HolyRite), counted from 0. */
     public int nextWave() {
         return waves++;

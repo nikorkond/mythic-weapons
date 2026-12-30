@@ -25,7 +25,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 /**
- * {@code /mythicweapons save <from> <to> <name> [entities]}: saves a structure of any size (the structure
+ * {@code /mw save <from> <to> <name> [entities]}: saves a structure of any size (the structure
  * block stops at 48 per side) as {@code mythicweapons:<name>}. Structure voids are skipped, like the
  * structure block does. The file goes to the world's {@code generated/} folder, so {@code /place template}
  * uses it at once, and, in the development game, also to {@code src/main/resources/data/mythicweapons/structures/}.
@@ -40,11 +40,11 @@ public final class StructureCommand {
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        register(event.getDispatcher());
+        for (String name : EventCommand.NAMES) register(event.getDispatcher(), name);
     }
 
-    private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal(MythicWeapons.MOD_ID)
+    private static void register(CommandDispatcher<CommandSourceStack> dispatcher, String command) {
+        dispatcher.register(Commands.literal(command)
                 .requires(src -> src.hasPermission(2))
                 .then(Commands.literal("save")
                         .then(Commands.argument("from", BlockPosArgument.blockPos())

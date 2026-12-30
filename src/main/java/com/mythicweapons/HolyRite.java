@@ -75,15 +75,23 @@ public final class HolyRite {
 
     /** By hand. */
     public static void putIn(ServerPlayer p, BlockPos pos, ItemStack stack) {
-        if (!add(p.level(), pos, stack)) say(p, "fill");
-        else if (!p.getAbilities().instabuild) stack.shrink(1);
+        BlockState in = p.level().getBlockState(pos);
+        if (!add(p.level(), pos, stack)) {
+            if (in.getBlock() instanceof HolyCauldronBlock) say(p, "more", in.getValue(HolyCauldronBlock.WATER).bottle().getHoverName(), 3 - in.getValue(HolyCauldronBlock.LEVEL));
+            else say(p, "fill");
+            return;
+        }
+        if (!p.getAbilities().instabuild) stack.shrink(1);
+        HolyCauldronBlock.explain(p, p.level().getBlockState(pos));
     }
 
-    /** A gold ingot on an ordinary cauldron with water. */
+    /** A gold ingot on an ordinary cauldron (with water, or it says so). */
     @SubscribeEvent
     public static void onClick(PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
-        if (player.isSecondaryUseActive() || !event.getItemStack().is(Water.PLAIN.needs()) || !event.getLevel().getBlockState(event.getPos()).is(Blocks.WATER_CAULDRON)) return;
+        if (player.isSecondaryUseActive() || !event.getItemStack().is(Water.PLAIN.needs())) return;
+        BlockState in = event.getLevel().getBlockState(event.getPos());
+        if (!in.is(Blocks.WATER_CAULDRON) && !in.is(Blocks.CAULDRON)) return;
         if (player instanceof ServerPlayer p) putIn(p, event.getPos(), event.getItemStack());
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
@@ -129,17 +137,17 @@ public final class HolyRite {
         }
         if (spoiled(level, pos, state, rite)) return true;
         if (rite.priest() == null) {
-            rite.begin(p, water.ticks);
+            rite.begin(p, BiblePowers.has(p, "u") ? water.ticks / 2 : water.ticks);
             sound(level, pos, SoundEvents.BEACON_ACTIVATE, 1f, 1.3f);
         }
-        int t = rite.goOn();
-        if (t >= water.ticks) {
+        int t = rite.goOn(), length = rite.length();
+        if (t >= length) {
             finish(level, pos, state, rite, p);
             return true;
         }
-        if (t % 20 < 5) say(p, "hold", (water.ticks - t + 19) / 20);
-        if (t % 100 < 5) sound(level, pos, SoundEvents.BELL_BLOCK, 0.5f, 0.8f + 0.6f * t / water.ticks);
-        if (water == Water.MEDIUM && rite.waves() < WAVES && t >= WAVE_FIRST + rite.waves() * WAVE_EVERY) wave(level, pos, p, rite.nextWave());
+        if (t % 20 < 5) say(p, "hold", (length - t + 19) / 20);
+        if (t % 100 < 5) sound(level, pos, SoundEvents.BELL_BLOCK, 0.5f, 0.8f + 0.6f * t / length);
+        if (water == Water.MEDIUM && rite.waves() < WAVES && t * water.ticks / length >= WAVE_FIRST + rite.waves() * WAVE_EVERY) wave(level, pos, p, rite.nextWave());
         return true;
     }
 
@@ -168,6 +176,7 @@ public final class HolyRite {
         sound(level, pos, SoundEvents.BEACON_POWER_SELECT, 1.2f, 1.2f);
         sound(level, pos, SoundEvents.FIRE_EXTINGUISH, 0.4f, 1.3f);
         say(p, "done", now.bottle().getHoverName());
+        BibleQuests.blessed(p);
     }
 
     /** The cross went down, or whoever held it is gone (block/HolyCauldronBlockEntity). */

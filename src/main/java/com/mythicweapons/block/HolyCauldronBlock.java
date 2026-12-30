@@ -123,6 +123,20 @@ public class HolyCauldronBlock extends AbstractCauldronBlock implements EntityBl
         return in.setValue(LEVEL, in.getValue(LEVEL) + 1);
     }
 
+    /** Tells p why the bottle did not go in, or how much there is now. */
+    public static void explain(ServerPlayer p, BlockState in) {
+        if (!(in.getBlock() instanceof HolyCauldronBlock)) {
+            HolyRite.say(p, "other", (in.is(Blocks.WATER_CAULDRON) ? Blocks.WATER : in.getBlock()).getName());
+            return;
+        }
+        Water water = in.getValue(WATER);
+        if (water == Water.BLOOD) HolyRite.say(p, "bad");
+        else if (in.getValue(READY)) HolyRite.say(p, "ready", ModItems.CROSSES.get(water.cross().ordinal()).get().getDescription());
+        else if (in.getValue(LEVEL) < 3) HolyRite.say(p, "level", water.bottle().getHoverName(), in.getValue(LEVEL));
+        else if (water.needs() == null) HolyRite.say(p, "last");
+        else HolyRite.say(p, "full", water.needs().getDescription());
+    }
+
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack stack = player.getItemInHand(hand);
@@ -144,6 +158,10 @@ public class HolyCauldronBlock extends AbstractCauldronBlock implements EntityBl
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         if (ready) {
+            if (stack.is(Items.GLASS_BOTTLE) || stack.is(Items.BUCKET) || stack.is(Items.WATER_BUCKET) || stack.is(water.needs())) {
+                if (player instanceof ServerPlayer p) explain(p, state);
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
             if (!stack.isEmpty() || !player.isSecondaryUseActive()) return InteractionResult.PASS;
             if (!level.isClientSide) { // sneaking: the thing in it, back into the hand (a held click must not take out what it has just put in)
                 player.setItemInHand(hand, new ItemStack(water.needs()));
@@ -160,6 +178,17 @@ public class HolyCauldronBlock extends AbstractCauldronBlock implements EntityBl
                 level.setBlockAndUpdate(pos, left == 0 ? Blocks.CAULDRON.defaultBlockState() : state.setValue(LEVEL, left));
                 level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1f, 1.1f);
             }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (stack.is(Items.BUCKET)) { // poured away: the cauldron is free for other water
+            if (!level.isClientSide) {
+                level.setBlockAndUpdate(pos, Blocks.CAULDRON.defaultBlockState());
+                level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1f, 1f);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (stack.is(Items.WATER_BUCKET)) { // it would wash the Holy Water away
+            if (player instanceof ServerPlayer p) HolyRite.say(p, "other", water.bottle().getHoverName());
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         if (water.needs() != null && stack.is(water.needs())) {

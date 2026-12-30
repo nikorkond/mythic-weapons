@@ -495,7 +495,7 @@ public abstract class MythicWeaponItem extends SwordItem {
 
     /** First living entity along the player's view, blocks stop the ray. */
     @Nullable
-    protected static LivingEntity rayTarget(ServerPlayer player, double range) {
+    public static LivingEntity rayTarget(ServerPlayer player, double range) {
         Vec3 eye = player.getEyePosition();
         Vec3 end = rayBlockEnd(player, range);
         AABB box = player.getBoundingBox().expandTowards(end.subtract(eye)).inflate(1.0);

@@ -10,7 +10,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** The mod's network channel: the player's Power, cooldowns and Blood Ring state to the client; the Blood Ring ability to the server. */
 public final class ModNetwork {
-    private static final String VERSION = "7";
+    private static final String VERSION = "8";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(MythicWeapons.MOD_ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
@@ -55,6 +55,46 @@ public final class ModNetwork {
                 .decoder(RankPacket::decode)
                 .consumerMainThread(RankPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(BiblePacket.class, 8, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(BiblePacket::encode)
+                .decoder(BiblePacket::decode)
+                .consumerMainThread(BiblePacket::handle)
+                .add();
+        CHANNEL.messageBuilder(BibleBuyPacket.class, 9, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(BibleBuyPacket::encode)
+                .decoder(BibleBuyPacket::decode)
+                .consumerMainThread(BibleBuyPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(BibleClaimPacket.class, 10, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(BibleClaimPacket::encode)
+                .decoder(BibleClaimPacket::decode)
+                .consumerMainThread(BibleClaimPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(BiblePowersPacket.class, 11, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(BiblePowersPacket::encode)
+                .decoder(BiblePowersPacket::decode)
+                .consumerMainThread(BiblePowersPacket::handle)
+                .add();
+    }
+
+    /** The Bible's upgrades that the player's own game has to know of. */
+    public static void sendBiblePowers(ServerPlayer player, BiblePowersPacket packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    /** The Bible's menu: open it, or what it shows has changed. */
+    public static void sendBible(ServerPlayer player, BiblePacket packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    /** The Bible's menu: buy this upgrade. */
+    public static void sendBibleBuy(String skill) {
+        CHANNEL.sendToServer(new BibleBuyPacket(skill));
+    }
+
+    /** The Bible's menu: collect this finished quest. */
+    public static void sendBibleClaim(int quest) {
+        CHANNEL.sendToServer(new BibleClaimPacket(quest));
     }
 
     /** The Inquisitors' ranks: to this player, or to everyone (null). */

@@ -22,29 +22,24 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * Kids mode ({@code /mythicweapons kidsmode on|off}, world game rule {@code mythicweaponsKidsMode}): a player killed
+ * Kids mode ({@code /mw kidsmode on|off}, kept in the world's {@link WorldData}): a player killed
  * because the Blood Ring demands it keeps their items and experience, like keepInventory, for that one death.
  * The kills it demands: the revenge order (the wearer's target, FalseGod) and the kill that starts the Purge.
  */
 @Mod.EventBusSubscriber(modid = MythicWeapons.MOD_ID)
 public final class KidsMode {
-    public static final GameRules.Key<GameRules.BooleanValue> RULE =
-            GameRules.register("mythicweaponsKidsMode", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false));
     private static final String KEY = "mythicweapons.kidsKeep";
     /** Victims of a demanded kill, decided before anything else changes the quest (game time of the death). */
     private static final Map<UUID, Long> PENDING = new HashMap<>();
 
     private KidsMode() {}
 
-    /** Loads the class, so the game rule is registered before any world. */
-    public static void init() {}
-
     public static boolean on(net.minecraft.server.MinecraftServer server) {
-        return server.getGameRules().getBoolean(RULE);
+        return WorldData.of(server).kidsMode();
     }
 
     public static void set(net.minecraft.server.MinecraftServer server, boolean value) {
-        server.getGameRules().getRule(RULE).set(value, server);
+        WorldData.of(server).setKidsMode(value);
     }
 
     /** Was this a kill the ring demands? Checked first, before the Purge or the False God react to it. */

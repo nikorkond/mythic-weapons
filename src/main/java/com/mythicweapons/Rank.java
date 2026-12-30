@@ -1,5 +1,6 @@
 package com.mythicweapons;
 
+import com.mythicweapons.item.CrossItem;
 import com.mythicweapons.network.ModNetwork;
 import com.mythicweapons.network.RankPacket;
 import java.util.HashMap;
@@ -17,6 +18,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.inventory.ResultSlot;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -26,31 +29,34 @@ import net.minecraftforge.fml.common.Mod;
 
 /**
  * The Inquisitors' ladder, from the very bottom up. A rank is never kept: it is worked out from the orders the player has
- * done (HolyQuest). Kept is only the highest one they were already given a reward for (NBT mythicweapons.rank).
+ * done (HolyQuest) and from their level in the Bible (Bible); both are needed. Kept is only the highest one they were already given a reward for (NBT mythicweapons.rank).
  * It is shown before the name in the chat, in the list of players and over the head (RankPacket tells the clients).
  * Whoever has the blood (the Blood Ring or the heart) has no rank, until they are rid of it.
  */
 @Mod.EventBusSubscriber(modid = MythicWeapons.MOD_ID)
 public enum Rank {
     /** Did not speak to THE HOLY yet. */
-    NONE(0xFFFFFF),
+    NONE(0xFFFFFF, 0),
     /** Has an order from THE HOLY. */
-    NOVICE(0xC9B08A),
+    NOVICE(0xC9B08A, 1),
     /** THE HOLY's first three orders. */
-    MONK(0x9EDCEB),
+    MONK(0x9EDCEB, 5),
     /** And those of Xiuhtecuhtli and Nestis. */
-    PRIEST(0xFFF1B8),
+    PRIEST(0xFFF1B8, 12),
     /** And those of Kairos and Alyg, and THE HOLY's fourth. */
-    INQUISITOR(0xFFB52E);
+    INQUISITOR(0xFFB52E, 20);
 
     private static final String KEY = "mythicweapons.rank";
     /** What everyone knows: on the server, and (its own copy) on each client. */
     private static final Map<UUID, Rank> SHOWN = new HashMap<>(), CLIENT = new HashMap<>();
 
     public final int color;
+    /** The level of the Bible it needs. */
+    public final int level;
 
-    Rank(int color) {
+    Rank(int color, int level) {
         this.color = color;
+        this.level = level;
     }
 
     public boolean atLeast(Rank other) {
@@ -67,8 +73,19 @@ public enum Rank {
 
     // ---------- who has which ----------
 
-    /** By the orders done, blood or not. */
+    /** By the orders done and the level, blood or not. */
     static Rank earned(ServerPlayer p) {
+        Rank rank = byOrders(p);
+        while (rank.level > Bible.level(p)) rank = values()[rank.ordinal() - 1];
+        return rank;
+    }
+
+    /** The orders are done, only the level is too low. */
+    static boolean waitsForLevel(ServerPlayer p) {
+        return byOrders(p) != earned(p);
+    }
+
+    private static Rank byOrders(ServerPlayer p) {
         int holy = HolyQuest.finished(p, HolyQuest.God.THE_HOLY);
         if (holy < 3) return HolyQuest.isNew(p, HolyQuest.God.THE_HOLY) ? NONE : NOVICE;
         if (!done(p, HolyQuest.God.XIUHTECUHTLI) || !done(p, HolyQuest.God.NESTIS)) return MONK;
@@ -111,9 +128,10 @@ public enum Rank {
         };
     }
 
-    /** For testing (/mythicweapons holy rank): exactly this rank, as if just earned. */
+    /** For testing (/mw rank): exactly this rank, as if just earned. */
     public static void set(ServerPlayer p, Rank rank) {
         HolyQuest.setRank(p, rank);
+        if (rank != NONE) Bible.raise(p, rank.level);
         p.getPersistentData().putInt(KEY, Math.max(0, rank.ordinal() - 1));
         check(p);
         show(p);
@@ -121,6 +139,20 @@ public enum Rank {
 
     static void forget(ServerPlayer p) {
         p.getPersistentData().remove(KEY);
+    }
+
+    // ---------- what only a rank may craft: the silver and the golden cross ----------
+
+    /** The cross vanishes from the crafting table's result before they can take it. */
+    @SubscribeEvent
+    public static void onCrafting(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p) || p.isCreative()) return;
+        for (Slot slot : p.containerMenu.slots) {
+            if (!(slot instanceof ResultSlot) || !(slot.getItem().getItem() instanceof CrossItem cross) || of(p).atLeast(cross.rank())) continue;
+            slot.set(ItemStack.EMPTY);
+            p.displayClientMessage(Component.translatable("message.mythicweapons.cross.rank", cross.rank().title()), true);
+            BloodRingEvent.sound(p, SoundEvents.VILLAGER_NO, 0.6f, 0.8f, Vec3.ZERO);
+        }
     }
 
     // ---------- before the name ----------

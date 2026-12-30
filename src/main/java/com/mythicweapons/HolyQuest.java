@@ -77,6 +77,8 @@ public final class HolyQuest {
     /** Until they are a Priest; until they are an Inquisitor. */
     private static final int[][] TO_FIRE_AND_HUNGER = {{215, 105}}, TO_SCALES_AND_THE_BLIND = {{222, 100}};
     private static final int[][] NOTHING_YET = {{12, 90}};
+    /** All orders for the next rank are done, but their level in the Bible is too low; the same right after the vigil. */
+    private static final int[][] GROW = {{223, 95}, {224, 100}}, VIGIL_BUT_GROW = {{210, 85}, {223, 95}, {224, 100}};
 
     /** How many kills an order needs. */
     public static int goal(int quest) {
@@ -116,6 +118,29 @@ public final class HolyQuest {
     /** How many of his orders are done and told to him. */
     static int finished(ServerPlayer p, God god) {
         return data(p, god).getInt("Finished");
+    }
+
+    /** They did what this lesser god ordered (told to him or not yet): he may be with them (Bible). */
+    static boolean obeyed(ServerPlayer p, God god) {
+        CompoundTag tag = data(p, god);
+        return tag.getInt("Finished") > 0 || done(tag, god);
+    }
+
+    /** The orders that ranks are made of, as the Bible's menu shows them (client/BibleScreen). */
+    public static final int[] TRIALS = {CLEANSING, BONES, VIGIL, BURNING, FASTING, DEBTS, DARKNESS, CROWN};
+
+    /** How far each of TRIALS is, up to its goal. */
+    static int[] progress(ServerPlayer p) {
+        int[] all = new int[TRIALS.length];
+        for (int i = 0; i < all.length; i++) {
+            for (God god : God.values()) {
+                int nth = TRIALS[i] - god.before;
+                if (nth < 1 || nth > god.orders) continue;
+                CompoundTag tag = data(p, god);
+                all[i] = tag.getInt("Finished") >= nth ? goal(TRIALS[i]) : tag.getInt("Quest") == nth ? Math.min(tag.getInt("Count"), goal(TRIALS[i])) : 0;
+            }
+        }
+        return all;
     }
 
     /** For testing: the orders this rank needs are done, all others are not given yet (THE HOLY's next one to a Novice). */
@@ -193,8 +218,10 @@ public final class HolyQuest {
         LesserGod lesser = LesserGod.byQuest(god);
         if (lesser != null) return tag.getInt("Quest") == 0 ? lesser.nothing : done(tag, god) ? lesser.done : lesser.notDone; // his first order comes with the scene
         int now = tag.getInt("Quest"), finished = tag.getInt("Finished");
+        if (now == VIGIL && done(tag, god) && Bible.level(p) < Rank.MONK.level) return VIGIL_BUT_GROW; // not a Monk yet
         if (now > 0) return (done(tag, god) ? DONE : NOT_DONE)[now - 1];
         if (mayHaveNext(p, tag, god)) return ORDERS[finished];
+        if (Rank.waitsForLevel(p)) return GROW;
         return finished < god.orders ? TO_FIRE_AND_HUNGER : Rank.earned(p) == Rank.INQUISITOR ? NOTHING_YET : TO_SCALES_AND_THE_BLIND;
     }
 
@@ -228,6 +255,7 @@ public final class HolyQuest {
         CompoundTag alyg = data(p, God.ALYG);
         if (quest(alyg, God.ALYG) == DARKNESS && !done(alyg, God.ALYG) && !p.getInventory().hasAnyMatching(s -> s.is(ModItems.BLINDFOLD.get())))
             p.getInventory().placeItemBackInInventory(new ItemStack(ModItems.BLINDFOLD.get())); // lost: another one
+        Bible.give(p);
         Rank.check(p);
     }
 
@@ -336,8 +364,9 @@ public final class HolyQuest {
         BloodRingEvent.sound(p, SoundEvents.CHAIN_PLACE, 0.7f, 1.3f, Vec3.ZERO);
     }
 
-    /** Nestis: they ate something, so the fast begins again (only until it is done). */
+    /** Nestis (and a quest of the Bible): they ate something, so the fast begins again (only until it is done). */
     private static void ate(ServerPlayer p) {
+        BibleQuests.ate(p);
         CompoundTag tag = data(p, God.NESTIS);
         if (quest(tag, God.NESTIS) != FASTING || done(tag, God.NESTIS) || tag.getInt("Count") == 0) return;
         tag.putInt("Count", 0);
@@ -372,7 +401,7 @@ public final class HolyQuest {
         return Component.translatable("message.mythicweapons.holy_quest." + key, args).withStyle(s -> s.withColor(0xFFD77A).withItalic(true));
     }
 
-    // ---------- for testing: /mythicweapons holy <reset|done> ----------
+    // ---------- for testing: /mw quest <done|reset> ----------
 
     /** Everything from the beginning: the gods do not know them. */
     public static void reset(ServerPlayer p) {

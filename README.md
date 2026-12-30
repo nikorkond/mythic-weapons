@@ -71,19 +71,19 @@ The mod includes shrines with altars. They never generate in the world. Place th
 | Void shrine | Void Altar | 37 × 22 × 37 | `/place template mythicweapons:void_edge_shrine ~ ~ ~` |
 | Storm shrine | — (place the Storm Altar yourself) | 63 × 37 × 63 | `/place template mythicweapons:storm_hammer_shrine ~ ~ ~` |
 
-Operators can save their own builds of any size (up to 512 blocks per side) with `/mythicweapons save <from> <to> <name>`. The structure block stops at 48. Add `true` at the end to save entities too.
+Operators can save their own builds of any size (up to 512 blocks per side) with `/mw save <from> <to> <name>`. The structure block stops at 48. Add `true` at the end to save entities too.
 
 All four weapons and their altars are in the **Mythic Weapons** creative tab. The game text is available in English and Polish.
 
 ## The Blood Ring
 
-An operator starts the event with `/mythicweapons run event:blood_ring [player]`. The chosen player gets the **Blood Ring**, worn in the Curios ring slot. The ring gives blood powers and has rules of its own. In time a **False God** calls the wearer, talks to them and gives orders. What follows is for the players to find out.
+An operator starts the event with `/mw start ring [player]`. The chosen player gets the **Blood Ring**, worn in the Curios ring slot. The ring gives blood powers and has rules of its own. In time a **False God** calls the wearer, talks to them and gives orders. What follows is for the players to find out.
 
 - Whoever wears the ring, or carries what it leaves behind, cannot hold mythic weapons. They drop and cannot be picked up.
 - **Heart Jar:** a glass bottle in the middle of the crafting grid with 8 nether stars around it. It holds what the ring leaves behind for a while. Like the weapons, it cannot be destroyed.
 - The Blood Sea is a dimension of its own. It ends 4000 blocks from its centre, where the blood falls into the void.
 - The ring speaks to its wearer when it matters, and a diary of its last wearer waits near home. It is not written in plain letters.
-- **Kids mode:** `/mythicweapons kidsmode on|off` (operators; game rule `mythicweaponsKidsMode`). A player killed because the ring demands it keeps their inventory and experience for that death.
+- **Kids mode:** `/mw kidsmode on|off` (operators). A player killed because the ring demands it keeps their inventory and experience for that death.
 
 ### Blood altar and blood moon
 
@@ -102,27 +102,28 @@ The other side: a main god, **THE HOLY**, and four lesser gods. The mod has thei
 
 ![Statues of the gods](preview/statues.png)
 
-- **The prophecy:** `/mythicweapons run event:prophecy <x y z> [player]` (operators). The next time that player goes to bed, they have a dream, and wake up knowing where the Pantheon is.
+- **The prophecy:** `/mw start dream <x y z> [player]` (operators). The world remembers the coordinates, so later `/mw start dream [player]` is enough. The next time that player goes to bed, they have a dream, and wake up knowing where the Pantheon is.
 - Right click a statue to talk to the god. He only promises to come: go to bed, and you meet him in a dream (one god each night). THE HOLY gives all his orders that way, a lesser god only the first time; otherwise the statue answers itself. **THE HOLY**, **Kairos** (the scales), **Xiuhtecuhtli** (fire), **Nestis** (fasting) and **Alyg** (blindness: his cloth must be worn for his order; if you lose it, ask his statue again).
-- **Ranks:** the gods' orders lead from the bottom up. The rank is shown before your name; each one comes with a reward. Whoever has the Blood Ring or the heart has no rank, and the statues do not speak to them.
+- **Ranks:** the gods' orders and your level in the Bible lead from the bottom up. The rank is shown before your name; each one comes with a reward. Whoever has the Blood Ring or the heart has no rank, and the statues do not speak to them.
 
   | Rank | What it needs | Reward |
   |---|---|---|
   | Novice | The first dream of THE HOLY (touch his statue, then sleep) | Wooden Cross |
-  | Monk | THE HOLY: 100 zombies; 25 skeletons in one night; one whole night without sleeping or dying | 3 Small Holy Water; you can make Holy Water |
-  | Priest | Xiuhtecuhtli: 60 burning creatures. Nestis: 60 monsters without eating | Silver Cross |
-  | Inquisitor | Kairos: 40 creatures that hit you first. Alyg: 30 monsters while blind. THE HOLY: the Wither | Golden Cross |
+  | Monk | Level 5. THE HOLY: 100 zombies; 25 skeletons in one night; one whole night without sleeping or dying | 3 Small Holy Water; you can make Holy Water |
+  | Priest | Level 12. Xiuhtecuhtli: 60 burning creatures. Nestis: 60 monsters without eating | Silver Cross; you can craft it |
+  | Inquisitor | Level 20. Kairos: 40 creatures that hit you first. Alyg: 30 monsters while blind. THE HOLY: the Wither | Golden Cross; you can craft it |
 
 - **Holy Water** (from the rank of Monk): right click the statue of THE HOLY with a glass bottle (once a day) for a small one, or make it yourself in a cauldron, each size from the one before:
   - small: a full water cauldron, a Gold Ingot, a Wooden Cross (10 s);
   - medium: 3 small ones poured into a cauldron, a Golden Apple, a Silver Cross (20 s);
   - large: 3 medium ones, a Ghast Tear, a Golden Cross (30 s, and the undead come for you).
 
-  Throw the item in, then hold the cross up next to the cauldron until the light goes out: by day, under the open sky, without rain. You get 2 bottles. Sneak and right click with an empty hand to take the item back out. If you lower the cross, you start again; if someone with the Blood Ring or the heart comes close, the water turns to blood.
+  Throw the item in, then hold the cross up next to the cauldron until the light goes out: by day, under the open sky, without rain. You get 2 bottles. The cauldron tells you what it still needs. Sneak and right click with an empty hand to take the item back out; an empty bucket pours Holy Water away. If you lower the cross, you start again; if someone with the Blood Ring or the heart comes close, the water turns to blood.
 
   Drink it to remove bad effects and heal, or sneak and right click to throw it: it burns the undead and anyone with the Blood Ring. The player with the heart takes no hit, but is set on fire (3, 5 or 8 s) and gets Weakness, Nausea and Blindness for a short time (6, 8 or 11 s).
 - **Crosses** (wooden, silver, golden): hold right click to raise one. It pushes the undead away; silver and gold also burn them. Anyone with the Blood Ring or the heart is pushed too, and cannot hold one; the heart's player takes no hit, but is set on fire and gets Weakness and Nausea (gold: Blindness too). Silver and gold are crafted with holy water.
-- Operators can start a meeting with `/mythicweapons run event:kairos [player]`, `event:xiuhtecuhtli`, `event:nestis` or `event:alyg`, test the orders with `/mythicweapons holy <reset|done>`, and set a rank with `/mythicweapons holy rank <none|novice|monk|priest|inquisitor> [player]`.
+- **The Bible:** THE HOLY gives it to you with his first order. Right click opens it. Click a statue with it to see the upgrades of that god, Shift + click to choose the god (after you have done his order): two of them can be with you at a time, THE HOLY always is. Quests in the book (four a day, three a week, drawn at random from 23) give XP: click a finished one to collect it. Every 300 XP is a level, and every level gives 2 points for upgrades. Dying takes nothing. Upgrades of a god work only while that god is with you, and none work for whoever has the Blood Ring or the heart. The three great powers (Mask of the Sun, Judgement, Eclipse) are used with Shift + right click with the Bible, each once in 5 minutes. Operators can set a level with `/mw bible <level> [player]`.
+- Operators can start a meeting with `/mw start <kairos|xiuhtecuhtli|nestis|alyg> [player]`, test the orders with `/mw quest <done|reset> [player]`, and set a rank with `/mw rank <none|novice|monk|priest|inquisitor> [player]`.
 
 None of the mod's items show up in **Just Enough Items** (JEI), so they cannot be looked up there. JEI is not required.
 

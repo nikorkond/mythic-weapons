@@ -39,16 +39,13 @@ public final class ModItems {
     public static final java.util.List<RegistryObject<Item>> CROSSES = java.util.stream.Stream.of(com.mythicweapons.item.CrossItem.Kind.values())
             .map(kind -> ITEMS.<Item>register(kind.name().toLowerCase(java.util.Locale.ROOT) + "_cross", () -> new com.mythicweapons.item.CrossItem(kind))).toList();
     /** Alyg's cloth, for his order. */
+    /** What the Inquisitors buy their upgrades with (Bible). */
+    public static final RegistryObject<Item> BIBLE = ITEMS.register("bible", com.mythicweapons.item.BibleItem::new);
     public static final RegistryObject<Item> BLINDFOLD = ITEMS.register("blindfold", com.mythicweapons.item.BlindfoldItem::new);
     public static final RegistryObject<Item> BLOOD_COMPASS = ITEMS.register("blood_compass", com.mythicweapons.item.BloodCompassItem::new);
     public static final RegistryObject<Item> HEART_JAR =ITEMS.register("heart_jar", () -> new com.mythicweapons.item.HeartJarItem(false));
     public static final RegistryObject<Item> HEART_JAR_FILLED = ITEMS.register("heart_jar_filled", () -> new com.mythicweapons.item.HeartJarItem(true));
 
-
-    /** Only the owner sees the mod's tabs (client/CreativeAccess): empty, the game hides a tab. */
-    private static boolean shown() {
-        return net.minecraftforge.fml.loading.FMLEnvironment.dist.isClient() && com.mythicweapons.client.CreativeAccess.allowed();
-    }
 
     /** The mythic weapons and their altars. */
     public static final RegistryObject<CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
@@ -56,7 +53,6 @@ public final class ModItems {
             .withTabsBefore(CreativeModeTabs.COMBAT)
             .icon(() -> new ItemStack(VOID_EDGE.get()))
             .displayItems((params, out) -> {
-                if (!shown()) return;
                 out.accept(ROOTSPEAR.get());
                 out.accept(CRIMSON_CLEAVER.get());
                 out.accept(VOID_EDGE.get());
@@ -71,7 +67,6 @@ public final class ModItems {
             .withTabsBefore(new net.minecraft.resources.ResourceLocation(MythicWeapons.MOD_ID, "main"))
             .icon(() -> new ItemStack(BLOOD_RING.get()))
             .displayItems((params, out) -> {
-                if (!shown()) return;
                 out.accept(BLOOD_RING.get());
                 out.accept(com.mythicweapons.item.BloodVialItem.filled());
                 out.accept(BLOOD_OF_PREY.get());
@@ -95,11 +90,11 @@ public final class ModItems {
             .withTabsBefore(new net.minecraft.resources.ResourceLocation(MythicWeapons.MOD_ID, "blood"))
             .icon(() -> new ItemStack(PantheonBlocks.THE_HOLY.get()))
             .displayItems((params, out) -> {
-                if (!shown()) return;
                 for (var statue : PantheonBlocks.STATUE_ITEMS) out.accept(statue.get());
                 for (var water : HOLY_WATER) out.accept(water.get());
                 for (var cross : CROSSES) out.accept(cross.get());
                 out.accept(BLINDFOLD.get());
+                out.accept(BIBLE.get());
             })
             .build());
 

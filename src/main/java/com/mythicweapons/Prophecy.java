@@ -29,7 +29,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /**
- * The prophecy, /mythicweapons run event:prophecy x y z [player]: nothing happens until that player next goes to bed.
+ * The prophecy, /mw start dream [x y z] [player]: nothing happens until that player next goes to bed.
  * Then they cannot fall asleep, toss and turn, their eyes close at last (client/DreamScene) and they stand in THE HOLY's world (HolyRealm). He tells them about the
  * Pantheon; they wake up where they were and see its coordinates for 20 seconds (client/PantheonHud), nowhere else.
  * The gods' orders come the same way: a click on a statue only calls the god (invite), the next sleep takes you to him: a

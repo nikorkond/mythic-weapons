@@ -197,6 +197,7 @@ public final class HolyRealm {
         say(p, HolyQuest.speech(p, god), pl -> pl.level() == level && pl.distanceToSqr(Vec3.atCenterOf(statue)) < 16 * 16, pl -> {
             HolyQuest.heard(pl, god);
             HolyQuest.back(pl);
+            if (god == HolyQuest.God.THE_HOLY) Bible.giveAgain(pl);
         });
     }
 

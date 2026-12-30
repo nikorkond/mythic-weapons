@@ -1,8 +1,10 @@
 package com.mythicweapons.item;
 
+import com.mythicweapons.BiblePowers;
 import com.mythicweapons.BloodRingEvent;
 import com.mythicweapons.BloodRingPower;
 import com.mythicweapons.HolyQuest;
+import com.mythicweapons.HolyRite;
 import com.mythicweapons.ModItems;
 import com.mythicweapons.MythicWeapons;
 import com.mythicweapons.Vessel;
@@ -125,11 +127,20 @@ public class HolyWaterItem extends Item {
         BlockState in = level.getBlockState(pos);
         if (player == null || player.isSecondaryUseActive() || !(in.getBlock() instanceof AbstractCauldronBlock)) return InteractionResult.PASS;
         BlockState out = HolyCauldronBlock.poured(in, size);
-        if (out == null) return InteractionResult.FAIL; // another water in it, or full: not drunk by mistake
+        if (out == null) { // another water in it, or full: not drunk by mistake
+            if (player instanceof ServerPlayer p) {
+                boolean another = in.getBlock() instanceof HolyCauldronBlock && in.getValue(HolyCauldronBlock.WATER).holy() && in.getValue(HolyCauldronBlock.WATER) != HolyCauldronBlock.Water.of(size)
+                        && !in.getValue(HolyCauldronBlock.READY);
+                if (another) HolyRite.say(p, "other", in.getValue(HolyCauldronBlock.WATER).bottle().getHoverName());
+                else HolyCauldronBlock.explain(p, in);
+            }
+            return InteractionResult.FAIL;
+        }
         if (!level.isClientSide) {
             level.setBlockAndUpdate(pos, out);
             player.setItemInHand(context.getHand(), ItemUtils.createFilledResult(context.getItemInHand(), player, new ItemStack(Items.GLASS_BOTTLE)));
             level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1f, 1.1f);
+            if (player instanceof ServerPlayer p) HolyCauldronBlock.explain(p, out);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -166,9 +177,10 @@ public class HolyWaterItem extends Item {
         level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 0.3, at.z, (int) (reach * 8), reach * 0.3, 0.4, reach * 0.3, 0.05);
         level.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.3, at.z, (int) (reach * 20), reach * 0.38, 0.3, reach * 0.38, 0.2);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5f, 0.9f);
+        float hurt = size.hurt + (thrown.getOwner() instanceof ServerPlayer p && BiblePowers.has(p, "t") ? 2 : 0);
         DamageSource burn = level.damageSources().indirectMagic(thrown, thrown.getOwner());
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, reach * 2, reach * 2, reach * 2), e -> e.isAlive() && e.distanceToSqr(at) < reach * reach)) {
-            if (unholy(e)) burn(e, burn, size.hurt, size);
+            if (unholy(e)) burn(e, burn, hurt, size);
             else if (e instanceof Player) bless(e, size.regen * 10);
         }
     }
@@ -182,7 +194,7 @@ public class HolyWaterItem extends Item {
      * Holy things do not hurt the player with the heart (Vessel) by themselves: they set them on fire and make them weak
      * and dizzy, and blind, for a short time. False = not such a player, so the usual burn.
      */
-    static boolean sicken(LivingEntity e, int seconds, int fire, boolean blind, @Nullable Entity by) {
+    public static boolean sicken(LivingEntity e, int seconds, int fire, boolean blind, @Nullable Entity by) {
         if (!(e instanceof ServerPlayer p) || !Vessel.is(p)) return false;
         if (p.isCreative() || p.isSpectator() || by instanceof Player from && from != p && !from.canHarmPlayer(p)) return true;
         p.setSecondsOnFire(fire);

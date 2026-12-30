@@ -256,7 +256,7 @@ public final class FalseGod {
         }
     }
 
-    // ---- for testing: /mythicweapons quest <1|2|3|done> --------------------------------------------------------
+    // ---- for testing: /mw quest <1|2|3|done> --------------------------------------------------------
 
     /** Order N right away, as if visit N had just ended (the ring becomes tier II, the order's progress starts from zero). */
     public static boolean giveOrder(ServerPlayer p, int quest) {

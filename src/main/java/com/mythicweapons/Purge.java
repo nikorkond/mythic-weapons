@@ -88,7 +88,7 @@ public final class Purge {
         start(killer, dead);
     }
 
-    /** /mythicweapons run event:purge: needs the ring worn (tier I) and no Purge on; tops the blood up to 10. */
+    /** /mw start purge: needs the ring worn (tier I) and no Purge on; tops the blood up to 10. */
     public static boolean startByCommand(ServerPlayer w, ServerPlayer dead) {
         if (active() || !BloodRingEvent.wearsRing(w) || BloodRingItem.tier(BloodRingEvent.ringStack(w)) >= 2) return false;
         BloodRingPower.setCharges(w, BloodRingPower.MAX_CHARGES);

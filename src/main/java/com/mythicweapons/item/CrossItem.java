@@ -1,8 +1,11 @@
 package com.mythicweapons.item;
 
+import com.mythicweapons.BiblePowers;
+import com.mythicweapons.BibleQuests;
 import com.mythicweapons.BloodRingEvent;
 import com.mythicweapons.CrossScene;
 import com.mythicweapons.HolyRite;
+import com.mythicweapons.Rank;
 import com.mythicweapons.Vessel;
 import java.util.List;
 import java.util.function.Consumer;
@@ -61,6 +64,15 @@ public class CrossItem extends Item {
         this.kind = kind;
     }
 
+    /** Whoever crafts it needs at least this rank (Rank.onCrafting). */
+    public Rank rank() {
+        return switch (kind) {
+            case WOODEN -> Rank.NONE;
+            case SILVER -> Rank.PRIEST;
+            case GOLDEN -> Rank.INQUISITOR;
+        };
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
@@ -89,27 +101,29 @@ public class CrossItem extends Item {
             Vec3 at = p.getEyePosition().add(p.getLookAngle().scale(1.6));
             server.sendParticles(kind == Kind.WOODEN ? ParticleTypes.WAX_OFF : ParticleTypes.END_ROD, at.x, at.y, at.z, 1, 0.5, 0.4, 0.5, 0.01);
         }
+        int reach = kind.reach + (BiblePowers.has(p, "r") ? 1 : 0), hurt = kind == Kind.WOODEN && BiblePowers.has(p, "b1") ? 1 : kind.hurt;
         boolean blessing = HolyRite.cross(p, kind, up);
-        if (!blessing) for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(kind.reach),
-                e -> e != p && e.isAlive() && HolyWaterItem.unholy(e) && e.distanceToSqr(p) < kind.reach * kind.reach && p.hasLineOfSight(e))) {
+        if (!blessing) for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(reach),
+                e -> e != p && e.isAlive() && HolyWaterItem.unholy(e) && e.distanceToSqr(p) < reach * reach && p.hasLineOfSight(e))) {
             if (e instanceof Player other && (other.isCreative() || other.isSpectator() || !p.canHarmPlayer(other))) continue;
-            push(p, e);
-            if (!second || kind.hurt == 0) continue;
+            push(p, e, reach);
+            BibleQuests.pushed(p, e);
+            if (!second || hurt == 0) continue;
             if (HolyWaterItem.sicken(e, 3, 2, kind == Kind.GOLDEN, p)) continue; // the heart's player: only on fire, weak and dizzy
-            if (e.hurt(level.damageSources().indirectMagic(p, p), kind.hurt)) e.setSecondsOnFire(2);
+            if (e.hurt(level.damageSources().indirectMagic(p, p), hurt)) e.setSecondsOnFire(2);
         }
         if (second) {
             level.playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 0.7f + kind.ordinal() * 0.25f);
-            stack.hurtAndBreak(1, p, broken -> broken.broadcastBreakEvent(p.getUsedItemHand()));
+            if (!BiblePowers.has(p, "v") || p.getRandom().nextBoolean()) stack.hurtAndBreak(1, p, broken -> broken.broadcastBreakEvent(p.getUsedItemHand()));
         }
     }
 
     /** Away from the cross, stronger the closer they are; bosses do not move. */
-    private void push(ServerPlayer p, LivingEntity e) {
+    private static void push(ServerPlayer p, LivingEntity e, int reach) {
         e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 1, false, false, true));
         if (!e.canChangeDimensions()) return;
         Vec3 away = e.position().subtract(p.position()).multiply(1, 0, 1);
-        double near = 1 - Math.min(1, away.length() / kind.reach), resist = e.getAttribute(Attributes.KNOCKBACK_RESISTANCE) == null ? 0 : e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+        double near = 1 - Math.min(1, away.length() / reach), resist = e.getAttribute(Attributes.KNOCKBACK_RESISTANCE) == null ? 0 : e.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
         if (away.lengthSqr() < 0.001) away = p.getLookAngle().multiply(1, 0, 1);
         Vec3 speed = away.normalize().scale((0.25 + near * 0.55) * (1 - Math.min(1, resist)));
         e.setDeltaMovement(speed.x, e.getDeltaMovement().y, speed.z);
@@ -154,6 +168,7 @@ public class CrossItem extends Item {
         if (kind.hurt > 0) tooltip.add(Component.translatable("item.mythicweapons.cross.burn", kind.hurt / 2).withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.translatable(getDescriptionId() + ".bless").withStyle(s -> s.withColor(HolyWaterItem.BLUE)));
         if (kind == Kind.GOLDEN && CrossScene.BY_HIT) tooltip.add(Component.translatable("item.mythicweapons.cross.judge").withStyle(ChatFormatting.GOLD));
+        if (kind != Kind.WOODEN) tooltip.add(Component.translatable("item.mythicweapons.cross.rank", rank().title()).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("item.mythicweapons.cross.blood").withStyle(ChatFormatting.RED));
     }
 }
